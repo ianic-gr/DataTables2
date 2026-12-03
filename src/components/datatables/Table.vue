@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import type { Header, PluginOptions, ResolvedTableProps, TableOptions } from "@/types";
 import defu from "defu";
 import { useTableState } from "@/composables/useTableState";
 import { useTableData } from "@/composables/useTableData";
 import { CellRender } from "@/utils/cellRender";
 
-const table_props = inject<any>("table_props");
-const datatablesPluginOptions = inject<any>("datatablesPluginOptions");
+const table_props = inject<ResolvedTableProps>("table_props")!;
+const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
 const model = defineModel();
 
@@ -14,9 +15,9 @@ const { filteredData } = useTableData();
 
 const datatable = useTemplateRef("datatable");
 
-const tableOptions = computed(() => defu(table_props.options, datatablesPluginOptions.options));
+const tableOptions = computed<TableOptions>(() => defu(table_props.options, datatablesPluginOptions.options));
 
-const getSlotItem = (header: any) => {
+const getSlotItem = (header: Header) => {
   return !header?.lock ? `item.${header.key}` : null;
 };
 
@@ -34,7 +35,7 @@ defineExpose({ getItemsForPrint });
     :loading="table_props.loading"
     v-bind="{ ...tableOptions, ...tableState.options.state }"
     :items="filteredData"
-    :headers="headersState"
+    :headers="headersState ?? undefined"
     :search="searchState"
     @update:options="saveTableOptions"
   >

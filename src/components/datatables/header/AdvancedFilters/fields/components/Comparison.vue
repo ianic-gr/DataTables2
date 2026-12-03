@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import type { Comparison } from "@/types";
 const model = defineModel<number>();
-const comparison = defineModel<string>("comparison");
+const comparison = defineModel<Comparison>("comparison");
 </script>
 
 <template>

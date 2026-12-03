@@ -1,37 +1,10 @@
+import type { SetUserOptionsParams, TablePageOptions, UserColumns, UserStateShell } from "@/types";
 import { createSharedComposable } from "@vueuse/core";
 
-interface Column {
-  selected?: string[];
-  sorted?: string[];
-}
-
-interface State {
-  page?: number;
-  itemsPerPage?: number;
-  sortBy?: string[];
-  groupBy?: string[];
-  search?: string;
-}
-
-interface StoreOptions {
-  state: Ref<State>;
-  columns: Ref<Column>;
-}
-
-interface SetUserOptionsParams {
-  state?: State | null;
-  columns?: Column | null;
-}
-
-interface Shell {
-  storeOptions: StoreOptions;
-  setUserOptions: (params: SetUserOptionsParams) => void;
-}
-
 export const useUserState = createSharedComposable(() => {
-  const storeState = shallowRef<State>({});
+  const storeState = shallowRef<TablePageOptions>({});
 
-  const storeColumns = shallowRef<Column>({});
+  const storeColumns = shallowRef<UserColumns>({});
 
   const setUserOptions = ({
     state = null,
@@ -46,7 +19,7 @@ export const useUserState = createSharedComposable(() => {
     }
   };
 
-  const shell: Shell = {
+  const shell: UserStateShell = {
     storeOptions: {
       state: storeState,
       columns: storeColumns,

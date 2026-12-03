@@ -1,23 +1,20 @@
-<script setup>
+<script setup lang="ts">
+import type { HardFilterQuery, ResolvedTableProps } from "@/types";
 import { useDatatablesStore } from "@/stores/DatatablesStore";
 
 const datatablesStore = useDatatablesStore();
 const { setData } = datatablesStore;
 
-const hardFiltersData = ref({});
+const hardFiltersData = ref<HardFilterQuery>({});
 
-const table_props = inject("table_props");
+const table_props = inject<ResolvedTableProps>("table_props")!;
 const selectedKey = ref(0);
 
 const save = () => {
   const query = Object.entries(hardFiltersData.value)
-    .filter(([, value]) => {
-      if (Array.isArray(value) || typeof value === "string") {
-        return value.length > 0;
-      }
-      return value !== null && value !== undefined && value !== "";
-    })
-    .reduce((result, [key, value]) => {
+    // Values are hard filter objects, or null when a selected id matched none
+    .filter(([, value]) => value !== null && value !== undefined)
+    .reduce((result: HardFilterQuery, [key, value]) => {
       result[key] = value;
       return result;
     }, {});

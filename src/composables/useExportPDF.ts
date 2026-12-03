@@ -1,38 +1,40 @@
+import { inject, computed } from "vue";
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 import { getValueByStringPath } from "@/utils/getValueByStringPath";
 import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
 import "../assets/fonts/roboto-normal";
+import type { DataItem, DownloadModalRef, ResolvedTableProps, TableRef } from "@/types";
 
-const BRAND_BLUE = [41, 128, 186]; // 0.16, 0.5, 0.73 * 255
-const ROW_GRAY = [245, 245, 245]; // 0.96 * 255
+const BRAND_BLUE: [number, number, number] = [41, 128, 186]; // 0.16, 0.5, 0.73 * 255
+const ROW_GRAY: [number, number, number] = [245, 245, 245]; // 0.96 * 255
 
 export function useExportPDF() {
-  const table_props = inject("table_props");
-  const tableRef = inject("tableRef");
-  const downloadModal = inject("downloadModal");
+  const table_props = inject<ResolvedTableProps>("table_props")!;
+  const tableRef = inject<TableRef>("tableRef")!;
+  const downloadModal = inject<DownloadModalRef>("downloadModal")!;
 
   const tableHeaders = computed(() => {
-    return table_props.headers.filter((header) => header?.printable !== false);
+    return table_props.headers.filter((header) => header.printable !== false);
   });
 
   const exportPDF = async () => {
     downloadModal.value = true;
 
-    const items = await tableRef.value.getItemsForPrint();
+    const items = (await tableRef.value?.getItemsForPrint()) ?? [];
 
-    var doc = new jsPDF({
+    const doc = new jsPDF({
       orientation: "portrait",
     });
 
-    items.forEach((item, index) => {
+    items.forEach((item: DataItem, index: number) => {
       if (index > 0) {
         doc.addPage();
       }
 
       const body = tableHeaders.value.map((header) => {
         const value = header.value ? header.value(item) : (getValueByStringPath(item, header.key) ?? "");
-        return [header.title, value];
+        return [header.title ?? "", String(value)];
       });
 
       // Heading per item — same font as the table, no bold (no bold file registered)

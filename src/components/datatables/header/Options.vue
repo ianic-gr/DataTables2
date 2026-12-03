@@ -1,12 +1,13 @@
 <script setup lang="ts">
+import type { MenuItem, PluginOptions, ResolvedTableProps } from "@/types";
 import { useI18n } from "vue-i18n";
 import { usePrint } from "@/composables/usePrint";
 import { useDownload } from "@/composables/useDownload";
 import { useRefreshTable } from "@/composables/useRefreshTable";
 import { useColumns } from "@/composables/useColumns";
 
-const table_props = inject<any>("table_props");
-const datatablesPluginOptions = inject<any>("datatablesPluginOptions");
+const table_props = inject<ResolvedTableProps>("table_props")!;
+const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
 interface Props {
   responsiveHeader: boolean;
@@ -22,13 +23,13 @@ const { columnsItems, columnsRef } = useColumns();
 const menu = ref(false);
 const clearDataDialog = ref(false);
 
-const items = computed(() => [
+const items = computed<MenuItem[]>(() => [
   ...(props.responsiveHeader ? columnsItems.value : []),
   {
     title: t("$datatables.print"),
     onClick: printTable,
     prependIcon: datatablesPluginOptions.header.icons.print,
-    ...table_props.options.header?.export?.buttons,
+    ...(table_props.options.header || undefined)?.export?.buttons,
   },
   ...(props.responsiveHeader ? downloadItems.value : []),
   ...(props.responsiveHeader ? refreshTableItems.value : []),

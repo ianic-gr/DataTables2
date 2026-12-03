@@ -2,34 +2,37 @@ import { useI18n } from "vue-i18n";
 import { useExportExcel } from "@/composables/useExportExcel";
 import { useExportCsv } from "@/composables/useExportCsv";
 import { useExportPDF } from "@/composables/useExportPDF";
+import type { MenuItem, PluginOptions, ResolvedTableProps } from "@/types";
 
 export function useDownload() {
-  const datatablesPluginOptions = inject<any>("datatablesPluginOptions");
-  const table_props = inject<any>("table_props");
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
+  const table_props = inject<ResolvedTableProps>("table_props")!;
 
   const { t } = useI18n();
   const { exportExcel } = useExportExcel();
   const { exportCsv } = useExportCsv();
   const { exportPDF } = useExportPDF();
 
-  const downloadItems = computed(() => [
+  const exportButtons = computed(() => (table_props.options.header || undefined)?.export?.buttons);
+
+  const downloadItems = computed<MenuItem[]>(() => [
     {
       title: `${t("$datatables.export")} Excel`,
       onClick: exportExcel,
       prependIcon: datatablesPluginOptions.header.icons.excel,
-      ...table_props.options.header?.export?.buttons,
+      ...exportButtons.value,
     },
     {
       title: `${t("$datatables.export")} CSV`,
       onClick: exportCsv,
       prependIcon: datatablesPluginOptions.header.icons.csv,
-      ...table_props.options.header?.export?.buttons,
+      ...exportButtons.value,
     },
     {
       title: `${t("$datatables.export")} PDF`,
       onClick: exportPDF,
       prependIcon: datatablesPluginOptions.header.icons.pdf,
-      ...table_props.options.header?.export?.buttons,
+      ...exportButtons.value,
     },
   ]);
 

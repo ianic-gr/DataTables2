@@ -1,13 +1,14 @@
-import { defineAsyncComponent } from "vue";
+import { defineAsyncComponent, type App } from "vue";
+import type { PluginInstallOptions, PluginOptions } from "@/types";
 import defu from "defu";
 export { useCellRendererFrameworks } from "../composables/useCellRendererFrameworks";
 
 // Main DataTable Plugin
 export default {
-  install(app, options) {
+  install(app: App, options?: PluginInstallOptions) {
     app.provide(
       "datatablesPluginOptions",
-      defu(options, {
+      defu(options, <PluginOptions>{
         options: {
           color: "primary",
           fixedHeader: true,

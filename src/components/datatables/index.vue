@@ -1,73 +1,30 @@
 <script setup lang="ts">
+import type { AdvancedFilterSavePayload, Comparison, SetUserOptionsParams, TableExposed, TableProps } from "@/types";
 import { useDatatablesHooksStore } from "@/stores/DatatablesHooksStore";
 import { useUserState } from "@/composables/useUserState.ts";
 import { useEventBus } from "@vueuse/core";
 
-const props = defineProps({
-  id: {
-    type: String,
-    required: true,
-  },
-  api: {
-    type: Object,
-    default: () => {},
-  },
-  data: {
-    type: Array,
-    default: () => {
-      return [];
-    },
-  },
-  options: {
-    type: Object,
-    default: () => {
-      return {};
-    },
-  },
-  params: {
-    type: Object,
-    default: () => {
-      return {};
-    },
-  },
-  hardFilters: {
-    type: Array,
-    default: () => {
-      return [];
-    },
-  },
-  headers: {
-    type: Array,
-    default: () => {
-      return [];
-    },
-  },
-  loading: {
-    type: Boolean,
-    default: false,
-  },
-  locale: {
-    type: String,
-    default: "en",
-  },
-  title: {
-    type: String,
-    default: "",
-  },
-  virtual: {
-    type: Boolean,
-    default: false,
-  },
+const props = withDefaults(defineProps<TableProps>(), {
+  api: undefined,
+  data: () => [],
+  options: () => ({}),
+  params: () => ({}),
+  hardFilters: () => [],
+  headers: () => [],
+  loading: false,
+  locale: "en",
+  title: "",
+  virtual: false,
 });
 
 const { triggerHook } = useDatatablesHooksStore();
 const { storeOptions, setUserOptions } = useUserState();
-const advancedFilterBus = useEventBus<string>("advancedFilters");
+const advancedFilterBus = useEventBus<string, AdvancedFilterSavePayload>("advancedFilters");
 
-const table = useTemplateRef<any>("table");
+const table = useTemplateRef<{ tableRef: TableExposed | null }>("table");
 const tableKey = ref(0);
 
-const refreshTable = async (userOptions = {}) => {
+const refreshTable = async (userOptions: SetUserOptionsParams = {}) => {
   setUserOptions(userOptions);
 
   // Prevent infinite loop
@@ -79,19 +36,19 @@ const refreshTable = async (userOptions = {}) => {
   }
 };
 
-const refetchData = async (userOptions = {}) => {
+const refetchData = async (userOptions: SetUserOptionsParams = {}) => {
   await nextTick();
   if (!table.value || !table.value?.tableRef) return;
 
   setUserOptions(userOptions);
 
-  if ("reloadItems" in table.value.tableRef) {
+  if (table.value.tableRef.reloadItems) {
     table.value.tableRef.reloadItems(storeOptions.state.value);
     emit("refetchData");
   }
 };
 
-const updateAdvancedFilter = (key: string, value: any, comparison: string = "=") => {
+const updateAdvancedFilter = (key: string, value: unknown, comparison: Comparison = "=") => {
   advancedFilterBus.emit("save", { key, value, comparison });
 };
 

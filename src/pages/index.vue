@@ -151,7 +151,7 @@ const headers: ColumnDef<CarData>[] = [
       customFilterFn: ({ value, filterValue }) => {
         if (!filterValue || !filterValue.length) return true;
 
-        const activeAlarms = value.filter((item: any) => item.active === 1).map((item: any) => item.alarm);
+        const activeAlarms = value.filter((item: CarData["alarms"][number]) => item.active === 1).map((item: CarData["alarms"][number]) => item.alarm);
 
         for (const i in filterValue) {
           if (activeAlarms.includes(filterValue[i])) {

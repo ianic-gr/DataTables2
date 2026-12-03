@@ -1,19 +1,20 @@
 <script setup lang="ts">
+import type { BusEmits, PluginOptions, ResolvedTableProps, TableSection } from "@/types";
 import { useI18n } from "vue-i18n";
 import { useDatatablesStore } from "@/stores/DatatablesStore";
 
 const dialog = defineModel<boolean>("dialog", { default: false });
 
-const table_props = inject<any>("table_props");
-const datatablesPluginOptions = inject<any>("datatablesPluginOptions");
-const busEmits = inject<any>("busEmits");
+const table_props = inject<ResolvedTableProps>("table_props")!;
+const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
+const busEmits = inject<BusEmits>("busEmits")!;
 
 const { setData } = useDatatablesStore();
 const { t } = useI18n();
 
-const selected = ref(["advancedFilters", "search"]);
+const selected = ref<TableSection[]>(["advancedFilters", "search"]);
 
-const clearOptions = [
+const clearOptions: { label: string; value: TableSection }[] = [
   {
     label: t("$datatables.search"),
     value: "search",

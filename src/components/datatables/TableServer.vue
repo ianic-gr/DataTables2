@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { DataItem, Header, PluginOptions, ResolvedTableProps, TableOptions, TablePageOptions } from "@/types";
+import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
 import _ from "lodash";
 import defu from "defu";
 import { useTableState } from "@/composables/useTableState";
@@ -10,8 +12,8 @@ import deepClone from "@/utils/deepClone";
 const { tableState, searchState, headersState, advancedFiltersState, hardFiltersState, saveTableOptions } = useTableState();
 const { tableData } = useTableData();
 
-const table_props = inject<any>("table_props");
-const datatablesPluginOptions = inject<any>("datatablesPluginOptions");
+const table_props = inject<ResolvedTableProps>("table_props")!;
+const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
 const model = defineModel();
 
@@ -19,17 +21,15 @@ const datatableServer = useTemplateRef("datatableServer");
 const loading = ref(false);
 const itemsLength = ref(0);
 
-const tableOptions = computed(() => defu(table_props.options, datatablesPluginOptions.options));
+const tableOptions = computed<TableOptions>(() => defu(table_props.options, datatablesPluginOptions.options));
 const advancedFilters = computed(() => {
   return Object.fromEntries(
-    Object.entries(deepClone(advancedFiltersState.value)).map(([key, filter]: any) => {
-      const header = headersState.value.find((h: any) => h.key === key);
+    Object.entries(deepClone(advancedFiltersState.value)).map(([key, filter]) => {
+      const header = headersState.value?.find((h) => h.key === key);
+      const filterReturnValue = getAdvancedFilter(header)?.filterReturnValue;
 
-      if (
-        Object.hasOwn(header?.advancedFilter ?? {}, "filterReturnValue") &&
-        typeof header.advancedFilter.filterReturnValue === "function"
-      ) {
-        filter.value = header.advancedFilter.filterReturnValue({ value: filter.value });
+      if (typeof filterReturnValue === "function") {
+        filter.value = filterReturnValue({ value: filter.value });
       }
 
       return [key, filter];
@@ -44,12 +44,12 @@ const returnObjectAttributes = computed(() => {
   });
 });
 
-const getSlotItem = (header: any) => {
+const getSlotItem = (header: Header) => {
   return !header?.lock ? `item.${header.key}` : null;
 };
 
-const getItems = async ({ page, itemsPerPage, sortBy, search }: any) => {
-  return await table_props.api.get({
+const getItems = async ({ page, itemsPerPage, sortBy, search }: TablePageOptions) => {
+  return await table_props.api!.get({
     search,
     page,
     itemsPerPage,
@@ -60,7 +60,7 @@ const getItems = async ({ page, itemsPerPage, sortBy, search }: any) => {
   });
 };
 
-const getItemsForPrint = async () => {
+const getItemsForPrint = async (): Promise<DataItem[]> => {
   await nextTick();
   if (!datatableServer.value) return [];
 
@@ -75,10 +75,10 @@ const getItemsForPrint = async () => {
     search,
   });
 
-  return _.get(data, dataObjKey);
+  return _.get(data, dataObjKey) as DataItem[];
 };
 
-const loadItems = async ({ page, itemsPerPage, sortBy, search }: any) => {
+const loadItems = async ({ page, itemsPerPage, sortBy, search }: TablePageOptions) => {
   loading.value = true;
 
   saveTableOptions({ page, itemsPerPage, sortBy, search });
@@ -95,7 +95,7 @@ const loadItems = async ({ page, itemsPerPage, sortBy, search }: any) => {
   loading.value = false;
 };
 
-const reloadItems = async (userOptions = {}) => {
+const reloadItems = async (userOptions: TablePageOptions = {}) => {
   await nextTick();
   if (!datatableServer.value) return;
 
@@ -104,7 +104,7 @@ const reloadItems = async (userOptions = {}) => {
   const sortBy = datatableServer.value.sortBy;
   const search = datatableServer.value.search;
 
-  await loadItems(defu(userOptions, { page, itemsPerPage, sortBy, search }));
+  await loadItems(defu<TablePageOptions, [TablePageOptions]>(userOptions, { page: Number(page), itemsPerPage: Number(itemsPerPage), sortBy, search }));
 };
 
 onMounted(async () => {
@@ -132,7 +132,7 @@ defineExpose({ getItemsForPrint, reloadItems });
     v-model="model"
     :loading="loading || table_props.loading"
     v-bind="{ ...tableOptions, ...tableState.options.state }"
-    :headers="headersState"
+    :headers="headersState ?? undefined"
     :items="tableData"
     :items-length="itemsLength"
     :search="searchState"

@@ -72,7 +72,7 @@ export default defineConfig({
   build: {
     cssCodeSplit: false,
     lib: {
-      entry: path.resolve(import.meta.dirname, "src/plugins/dataTables.js"),
+      entry: path.resolve(import.meta.dirname, "src/plugins/dataTables.ts"),
       formats: ["es", "cjs"],
       name: "DataTables2",
       fileName: (format) => `datatables.${format === "es" ? "js" : "cjs"}`,

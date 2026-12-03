@@ -2,33 +2,34 @@ import { inject, computed } from "vue";
 import { mkConfig, generateCsv, download } from "export-to-csv";
 import { getValueByStringPath } from "@/utils/getValueByStringPath";
 import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
+import type { DataItem, DownloadModalRef, ResolvedTableProps, TableRef } from "@/types";
 
 export function useExportCsv() {
-  const table_props = inject<any>("table_props");
-  const tableRef = inject<any>("tableRef");
-  const downloadModal = inject<any>("downloadModal");
+  const table_props = inject<ResolvedTableProps>("table_props")!;
+  const tableRef = inject<TableRef>("tableRef")!;
+  const downloadModal = inject<DownloadModalRef>("downloadModal")!;
 
   const tableHeaders = computed(() => {
-    return table_props.headers.filter((header: any) => header?.printable !== false);
+    return table_props.headers.filter((header) => header.printable !== false);
   });
 
-  const sanitizeExportValue = (val: any) => {
+  const sanitizeExportValue = (val: unknown): string | number | boolean => {
     if (val === null || val === undefined) return "";
     if (typeof val === "object") {
       return Array.isArray(val) ? val.join(", ") : JSON.stringify(val);
     }
-    return val;
+    return val as string | number | boolean;
   };
 
   const exportCsv = async () => {
     downloadModal.value = true;
 
-    const items = await tableRef.value.getItemsForPrint();
-    const rows: any[] = [];
+    const items = (await tableRef.value?.getItemsForPrint()) ?? [];
+    const rows: Record<string, string | number | boolean>[] = [];
 
-    items.forEach((item: any) => {
-      const row: any = {};
-      tableHeaders.value.forEach((header: any) => {
+    items.forEach((item: DataItem) => {
+      const row: Record<string, string | number | boolean> = {};
+      tableHeaders.value.forEach((header) => {
         const raw = header.value ? header.value(item) : getValueByStringPath(item, header.key);
 
         row[header.key] = sanitizeExportValue(raw);
@@ -38,9 +39,9 @@ export function useExportCsv() {
 
     const csvConfig = mkConfig({
       filename: `${table_props.id}_${getCurrentFormattedDate()}`,
-      columnHeaders: tableHeaders.value.map((header: any) => ({
+      columnHeaders: tableHeaders.value.map((header) => ({
         key: header.key,
-        displayLabel: header.title,
+        displayLabel: header.title ?? header.key,
       })),
     });
 

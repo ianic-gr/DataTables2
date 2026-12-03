@@ -1,14 +1,15 @@
 <script setup lang="ts">
+import type { MenuItem, PluginOptions } from "@/types";
 import { computed } from "vue";
 
-interface Props {
-  buttons?: Record<string, any>[];
+export interface Props {
+  buttons?: MenuItem[];
 }
 const props = withDefaults(defineProps<Props>(), {
   buttons: () => [],
 });
 
-const datatablesPluginOptions = inject<Record<string, any>>("datatablesPluginOptions");
+const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions");
 
 const items = computed(() => {
   return props.buttons ?? [{ title: "No Items" }];

@@ -1,14 +1,15 @@
 export function getValueByStringPath(
-  obj: Record<string, any>,
+  obj: object,
   path: string
 ): unknown {
-  return path.split(".").reduce((acc: any, part: string) => {
+  return path.split(".").reduce<unknown>((acc, part: string) => {
     const arrayMatch = part.match(/^(\w+)\[(\d+)\]$/);
     if (arrayMatch) {
       const arrayName = arrayMatch[1]!;
       const index = parseInt(arrayMatch[2]!, 10);
-      return acc?.[arrayName]?.[index];
+      const list = (acc as Record<string, unknown> | undefined)?.[arrayName];
+      return (list as Record<number, unknown> | undefined)?.[index];
     }
-    return acc?.[part];
+    return (acc as Record<string, unknown> | undefined)?.[part];
   }, obj);
 }
