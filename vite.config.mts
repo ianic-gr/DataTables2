@@ -86,6 +86,7 @@ export default defineConfig({
         id === "vue-i18n" ||
         id === "moment" ||
         id === "@vueuse/core" ||
+        id === "defu" ||
         id.startsWith("@vueuse/core/"),
       output: {
         globals: { vue: "Vue", vuetify: "Vuetify", pinia: "Pinia" },
