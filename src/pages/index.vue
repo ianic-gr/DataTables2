@@ -1,372 +1,139 @@
 <script setup lang="ts">
-import type { ColumnDef } from "@ianicdev/datatables2";
-import ExpandedVue from "@/components/examples/components/Expanded.vue";
-import { useCellRendererFrameworks } from "@/composables/useCellRendererFrameworks";
-import moment from "moment";
-import { VChip } from "vuetify/components";
-import datetimeFormatter from "@/utils/datetimeFormatter";
+import QuickStart from "@/examples/intro/QuickStart.vue";
+import quickStartCode from "@/examples/intro/QuickStart.vue?raw";
+import carsCode from "@/examples/data/cars.ts?raw";
+import { docsNav } from "@/docs/nav";
+import {
+  installSnippet,
+  setupSnippet,
+  nuxtInstallSnippet,
+  nuxtConfigSnippet,
+  nuxtI18nSnippet,
+  nuxtVuetifySnippet,
+  nuxtPluginSnippet,
+  nuxtUsageSnippet,
+  nuxtDedupeSnippet,
+} from "@/docs/snippets";
 
-// First, define your data DTO type
-type CarData = {
-  id: number;
-  name: string;
-  date: string;
-  engine: string;
-  horsepower: string;
-  torque: number;
-  pop?: {
-    stop: string;
-  };
-  skop?: Array<{
-    pop: string;
-  }>;
-  alarms: Array<{
-    alarm: string;
-    active: number;
-  }>;
-};
-
-// Usage example with your headers
-const headers: ColumnDef<CarData>[] = [
-  {
-    title: "ID",
-    key: "id",
-    width: 50,
-    advancedFilter: false,
-    hidden: true,
-  },
-  {
-    title: "First Name",
-    key: "name",
-    cell: ({ value }) => {
-      const { DTLink } = useCellRendererFrameworks();
-
-      return h(DTLink, {
-        options: {
-          variant: "link",
-          text: value,
-          class: "primary-text font-weight-bold text-decoration-none",
-          href: "#",
-        },
-      });
-    },
-    advancedFilter: {
-      component: "select",
-      valueFormatter: ({ value }) => {
-        return value === "Chevrolet Camaro" ? "Vrooom!!" : "Oh yes!";
-      },
-      options: {
-        multiple: true,
-        items: [
-          { title: "Camaro", value: "Chevrolet Camaro" },
-          { title: "Mustang", value: "Ford Mustang" },
-        ],
-      },
-    },
-  },
-  {
-    title: "Full Name",
-    key: "fullName",
-    hidden: true,
-    value: (item) => `${item.name} <b>${moment(item.date).format("YYYY-MM-DD h:mm:ss a")}</b>`,
-  },
-  {
-    title: "Date",
-    key: "date",
-    cellProps: { class: "font-weight-bold" },
-    sortRaw: (a, b) => Date.parse(a.date) - Date.parse(b.date),
-    excelCellFormat: "dd/mm/yyyy hh:mm:ss",
-    advancedFilter: {
-      component: "datepicker",
-      options: {
-        returnFormat: "DD/MM/YYYY",
-        multiple: "range",
-      },
-    },
-    value: (item) => {
-      if (!item.date) return "-";
-      return datetimeFormatter(item.date);
-    },
-  },
-  {
-    title: "Engine",
-    key: "engine",
-    cell: ({ value }) => h("b", value),
-  },
-  {
-    title: "Horsepower",
-    key: "horsepower",
-    value: (item) => Number(item.horsepower) / 1000,
-    advancedFilter: {
-      component: "comparison",
-      filterReturnValue: ({ value }) => {
-        return value / 1000;
-      },
-    },
-  },
-  {
-    title: "Pop Stop",
-    key: "pop.stop",
-  },
-  {
-    title: "Skop",
-    key: "skop[0].pop",
-    advancedFilter: {
-      component: "number",
-      options: {
-        controlVariant: "stacked",
-      },
-    },
-  },
-  {
-    title: "Random",
-    key: "random",
-    value: () => Math.floor(Math.random() * 100000),
-    advancedFilter: {
-      key: "name",
-    },
-  },
-  {
-    title: "Alarms",
-    key: "alarms",
-    advancedFilter: {
-      component: "select",
-      options: {
-        // multiple: true,
-        items: [
-          {
-            title: "Engine Fail",
-            value: "engine_fail",
-          },
-          {
-            title: "Overheat",
-            value: "overheat",
-          },
-          {
-            title: "Burst",
-            value: "burst",
-          },
-        ],
-      },
-      customFilterFn: ({ value, filterValue }) => {
-        if (!filterValue || !filterValue.length) return true;
-
-        const activeAlarms = value.filter((item: any) => item.active === 1).map((item: any) => item.alarm);
-
-        for (const i in filterValue) {
-          if (activeAlarms.includes(filterValue[i])) {
-            return true;
-          }
-        }
-
-        return false;
-      },
-    },
-    cell: ({ value }) => {
-      const badges = [];
-      for (const i in value) {
-        if (value[i].active === 1) {
-          let alarmColor = "error";
-
-          if (value[i].alarm === "overheat") {
-            alarmColor = "warning";
-          }
-
-          badges.push(
-            h(
-              VChip,
-              {
-                class: "font-weight-bold text-center py-1 px-4",
-                style: "height:unset",
-                color: alarmColor,
-                size: "small",
-              },
-              {
-                default: () => h("div", value[i].alarm),
-              },
-            ),
-          );
-        }
-      }
-      return h("div", { class: "d-flex", style: "gap: 0.2rem" }, badges);
-    },
-  },
-  {
-    title: "Actions",
-    key: "actions",
-    printable: false,
-    sortable: false,
-    advancedFilter: false,
-    cell: ({ item }) => {
-      const { DTActionButtons } = useCellRendererFrameworks();
-
-      const buttons = [
-        {
-          title: "View",
-          prependIcon: "mdi-eye",
-          onClick: () => {
-            alert("View " + item.name);
-          },
-        },
-        {
-          title: "Edit",
-          prependIcon: "mdi-pencil",
-          onClick: () => {
-            alert("Edit " + item.name);
-          },
-        },
-        {
-          title: "Delete",
-          prependIcon: "mdi-delete",
-          class: "text-error",
-          onClick: () => {
-            alert("Delete " + item.name);
-          },
-        },
-      ];
-
-      return h(DTActionButtons, {
-        buttons,
-      });
-    },
-  },
+const features = [
+  ["mdi-magnify", "Search", "Debounced global search box."],
+  ["mdi-filter-variant", "Advanced filters", "Per-column fields: text, select, number, comparison, date range or your own component."],
+  ["mdi-filter-check-outline", "Hard filters", "Preset filter chips that can be toggled."],
+  ["mdi-view-column-outline", "Column manager", "Show, hide and drag-reorder columns."],
+  ["mdi-tray-arrow-down", "Export & print", "Excel, CSV, PDF and print."],
+  ["mdi-palette-outline", "Custom cells", "VNodes, components and ready-made renderers."],
+  ["mdi-content-save-outline", "Persisted state", "Search, filters, columns, sorting and paging per table."],
+  ["mdi-translate", "i18n", "English, Greek, German and Portuguese included."],
 ];
 
-const data = ref([
-  {
-    id: 1,
-    name: "Chevrolet Camaro",
-    date: "2026-04-09T10:10:22.000000Z",
-    engine: "V8",
-    horsepower: "670.451",
-    torque: 415,
-    pop: {
-      stop: "Hellox",
-    },
-    alarms: [
-      { alarm: "burst", active: 1 },
-      { alarm: "engine_fail", active: 0 },
-      { alarm: "overheat", active: 0 },
-    ],
-  },
-  {
-    id: 2,
-    name: "Ford Mustang",
-    date: "2026-04-10T10:10:22.000000Z",
-    engine: "V8",
-    horsepower: "5851.226",
-    torque: 312,
-    skop: [
-      {
-        pop: "22222222222222222",
-      },
-      {
-        pop: "xxxxxxxxxxxxx",
-      },
-    ],
-    alarms: [
-      { alarm: "burst", active: 1 },
-      { alarm: "engine_fail", active: 0 },
-      { alarm: "overheat", active: 1 },
-    ],
-  },
-  {
-    id: 3,
-    name: "Chevrolet Camaro",
-    date: "2026-03-11T10:10:22.000000Z",
-    engine: "V8",
-    horsepower: "164.536",
-    torque: 415,
-    alarms: [
-      { alarm: "burst", active: 0 },
-      { alarm: "engine_fail", active: 1 },
-      { alarm: "overheat", active: 0 },
-    ],
-  },
-  {
-    id: 4,
-    name: "Ford Mustang",
-    date: "2026-04-17T10:10:22.000000Z",
-    engine: "*",
-    horsepower: "999994.758",
-    torque: 312,
-    alarms: [
-      { alarm: "burst", active: 0 },
-      { alarm: "engine_fail", active: 0 },
-      { alarm: "overheat", active: 0 },
-    ],
-  },
-]);
+const requirements = [
+  ["`vue`", "^3.5", "Framework"],
+  ["`vuetify`", "^4", "All UI (uses `VDateInput` and `VNumberInput` too)"],
+  ["`pinia`", "^4", "Per-table state store"],
+  ["`vue-i18n`", "^11", "All labels go through `$t(\"$datatables.*\")`"],
+  ["`moment`", "^2", "Date filter formatting"],
+  ["`@vueuse/core`", "^15", "Composables"],
+];
 
-const hardFilters = ref([
-  {
-    text: "Mustang",
-    active: true,
-    args: {
-      name: {
-        value: "Mustang",
-      },
-    },
-  },
-  {
-    text: "V8",
-    args: {
-      engine: {
-        value: "V8",
-      },
-    },
-    query: {
-      trashed: {
-        value: true,
-      },
-    },
-  },
-  {
-    text: "deleted",
-    value: "pop",
-    query: {
-      trashed: {
-        value: true,
-      },
-    },
-  },
-]);
-
-const options = ref({
-  header: {
-    components: {
-      toolbar: markRaw(ExpandedVue),
-    },
-    export: {
-      buttons: {
-        disabled: false,
-      },
-    },
-  },
-  showExpand: true,
-  expandedRowRenderer: markRaw(ExpandedVue),
-  advancedFilters: {
-    onMounted: () => {},
-  },
-  color: "red",
-});
-
-const table = ref();
-
-onMounted(async () => {
-  setTimeout(() => {
-    table.value.updateAdvancedFilter("engine", "V8");
-  }, 2000);
-});
+const pages = docsNav.flatMap((group) => group.items).filter((item) => item.to !== "/");
 </script>
+
 <template>
-  <DataTable
-    id="test"
-    ref="table"
-    :headers="headers"
-    :data="data"
-    :options="options"
-    :hard-filters="hardFilters"
-    class="mb-4"
-  />
+  <DocsPage
+    title="Datatables 2"
+    lead="A Vue 3 + Vuetify plugin that wraps `v-data-table`, `v-data-table-server` and `v-data-table-virtual` in one `<DataTable>` component, and adds search, filters, column management, export and persisted state."
+  >
+    <v-row class="mb-4" density="compact">
+      <v-col v-for="[icon, title, text] in features" :key="title" cols="12" sm="6" lg="3">
+        <v-card class="h-100" border flat rounded="lg">
+          <v-card-item :prepend-icon="icon" :title="title" />
+          <v-card-text class="text-body-2">{{ text }}</v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <v-alert class="mb-6" color="deep-purple" icon="mdi-bug-outline" variant="tonal" title="How to use these pages">
+      Every example below is the real component running. Use <strong>Code</strong> to see its source,
+      <strong>Debug</strong> to open its log, store state and localStorage entry, and <strong>Remount</strong> to start it
+      again from its saved state. The <strong>Debug</strong> switch in the top bar opens every debug panel, the
+      language picker changes the table language everywhere, and the theme button (sun / moon icon) switches between light, dark and your system theme.
+    </v-alert>
+
+    <h2 id="requirements">Requirements</h2>
+    <p>The host app provides these packages. They are not bundled, so they are shared with your app:</p>
+    <DocsPropsTable :headers="['Package', 'Version', 'Why']" :rows="requirements" />
+
+    <h2 id="installation">Installation</h2>
+    <DocsCode :code="installSnippet" label="terminal" />
+
+    <h2 id="setup">Setup in a host app</h2>
+    <p>This registers a global, lazily loaded <code>&lt;DataTable&gt;</code> component.</p>
+    <DocsCode :code="setupSnippet" label="main.ts" />
+    <v-alert class="mt-4" density="compact" type="info" variant="tonal">
+      Already using vue-i18n? Merge the <code>$datatables</code> block into your existing messages. Don't create a second i18n instance.
+    </v-alert>
+
+    <h2 id="nuxt">Nuxt integration</h2>
+    <p>
+      The same packages, wired through Nuxt modules and plugins. The table keeps its state in <code>localStorage</code> and only
+      renders after it mounts in the browser, so register the plugin <strong>client-side</strong> and put tables inside
+      <code>&lt;ClientOnly&gt;</code>. The rest of the page, including data fetching, can still render on the server.
+    </p>
+
+    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">1. Install</h3>
+    <DocsCode :code="nuxtInstallSnippet" label="terminal" />
+
+    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">2. Configure Nuxt</h3>
+    <p>Pinia and vue-i18n come from their Nuxt modules. Load the icon and table styles globally.</p>
+    <DocsCode :code="nuxtConfigSnippet" label="nuxt.config.ts" />
+
+    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">3. Add the table translations</h3>
+    <p>
+      Use the i18n instance <code>@nuxtjs/i18n</code> creates; don't create a second one. Merge <code>$datatables</code> into your own
+      messages if you already have some.
+    </p>
+    <DocsCode :code="nuxtI18nSnippet" label="i18n/i18n.config.ts" />
+
+    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">4. Register Vuetify and the table</h3>
+    <p>
+      Skip the Vuetify plugin if you already use one (or <code>vuetify-nuxt-module</code>). Plugins whose file name ends in
+      <code>.client</code> only run in the browser.
+    </p>
+    <DocsCode :code="nuxtVuetifySnippet" label="plugins/vuetify.ts" class="mb-4" />
+    <DocsCode :code="nuxtPluginSnippet" label="plugins/datatables.client.ts" />
+
+    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">5. Use it in a page</h3>
+    <DocsCode :code="nuxtUsageSnippet" label="pages/users.vue" />
+
+    <v-alert class="mt-4" density="compact" type="info" variant="tonal">
+      <code>&lt;DataTable&gt;</code> is only registered in the browser. Outside <code>&lt;ClientOnly&gt;</code> the server render
+      warns that it cannot resolve the component, and the page may show a hydration mismatch.
+    </v-alert>
+
+    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Testing a linked build</h3>
+    <p>When the package is <code>npm link</code>-ed into a Nuxt app, make sure only one copy of the shared libraries loads:</p>
+    <DocsCode :code="nuxtDedupeSnippet" label="nuxt.config.ts" />
+
+    <h2 id="quick-start">Quick start</h2>
+    <DocsExample
+      title="Quick start"
+      table-id="docs-quick-start"
+      :component="QuickStart"
+      :code="quickStartCode"
+      file-name="QuickStart.vue"
+      :files="[{ label: 'data/cars.ts', code: carsCode }]"
+    >
+      <p>
+        <code>id</code> is <strong>required</strong> and must be <strong>unique and stable</strong>: it is the key for persisted state
+        and the export filename. <code>v-model</code> holds the selected rows (selection is on by default).
+      </p>
+    </DocsExample>
+
+    <h2 id="pages">All pages</h2>
+    <v-row density="compact">
+      <v-col v-for="page in pages" :key="page.to" cols="12" sm="6" md="4">
+        <v-card :to="page.to" :prepend-icon="page.icon" :title="page.title" variant="tonal" rounded="lg" />
+      </v-col>
+    </v-row>
+  </DocsPage>
 </template>

@@ -1,11 +1,13 @@
-<script setup>
+<script setup lang="ts">
+import type { Header, PluginOptions, ResolvedTableProps } from "@/types";
 import { useSortable } from "@vueuse/integrations/useSortable";
+import type { SortableEvent } from "sortablejs";
 import { useTableState } from "@/composables/useTableState";
 import { useDatastate } from "@/composables/useDataState";
 import { deepEqual } from "@/utils/deepEqual";
 
-const table_props = inject("table_props");
-const datatablesPluginOptions = inject("datatablesPluginOptions");
+const table_props = inject<ResolvedTableProps>("table_props")!;
+const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
 const { tableState } = useTableState();
 const { tableDataState } = useDatastate(table_props);
@@ -13,31 +15,31 @@ const { tableDataState } = useDatastate(table_props);
 const componentKey = ref(0);
 const listRef = useTemplateRef("listRef");
 const dialog = ref(false);
-const sortedHeaders = ref([]);
+const sortedHeaders = ref<Header[]>([]);
 
-const selectedList = ref([]);
-const sortedList = ref([]);
+const selectedList = ref<string[]>([]);
+const sortedList = ref<string[]>([]);
 
 const openDialog = () => {
   dialog.value = true;
 };
 
 onMounted(async () => {
-  selectedList.value = tableState.value.options.columns?.selected;
-  sortedList.value = tableState.value.options.columns?.sorted;
+  selectedList.value = tableState.value.options.columns?.selected ?? [];
+  sortedList.value = tableState.value.options.columns?.sorted ?? [];
 
-  sortedHeaders.value = sortedList.value.map((sortedHeader) => {
-    return table_props.headers.find((header) => header.key === sortedHeader);
-  });
+  sortedHeaders.value = sortedList.value
+    .map((sortedHeader) => table_props.headers.find((header) => header.key === sortedHeader))
+    .filter((header): header is Header => header !== undefined);
 
   await nextTick();
 
-  const { option } = useSortable(listRef, sortedHeaders, {
-    onUpdate: async (evt) => {
+  const { option } = useSortable(() => listRef.value?.$el, sortedHeaders, {
+    onUpdate: async (evt: SortableEvent) => {
       await nextTick();
 
       const newSortedList = Array.from(evt.from.children).map(function (item) {
-        return item.getAttribute("header-keys");
+        return item.getAttribute("header-keys") ?? "";
       });
 
       if (!deepEqual(newSortedList, sortedList.value)) {

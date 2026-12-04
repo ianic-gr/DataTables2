@@ -48,6 +48,8 @@ export interface ColumnDef<T> extends Omit<DataTableHeader, "value"> {
   excelCellFormat?: string;
   hidden?: boolean;
   printable?: boolean;
+  /** Skips the plugin's cell slot so Vuetify renders the value. */
+  lock?: boolean;
   value?: (item: T) => any;
   cell?: (context: { value: any; item: T }) => any;
   advancedFilter?: AdvancedFilterConfig;

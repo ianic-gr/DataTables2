@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { HeaderComponents, ResolvedTableProps } from "@/types";
 const Search = defineAsyncComponent(() => import("@/components/datatables/header/Search.vue"));
 const RefreshTable = defineAsyncComponent(() => import("@/components/datatables/header/RefreshTable.vue"));
 const Options = defineAsyncComponent(() => import("@/components/datatables/header/Options.vue"));
@@ -6,15 +7,15 @@ const HardFilters = defineAsyncComponent(() => import("@/components/datatables/h
 const Columns = defineAsyncComponent(() => import("@/components/datatables/header/Columns/index.vue"));
 const Download = defineAsyncComponent(() => import("@/components/datatables/header/Download/index.vue"));
 
-const table_props = inject<any>("table_props");
+const table_props = inject<ResolvedTableProps>("table_props")!;
 
 interface Props {
   responsiveHeader: boolean;
 }
 defineProps<Props>();
 
-const columns = ref(null);
-const optionAPIComponents = computed(() => table_props.options?.header?.components ?? {});
+const columns = ref<{ openDialog: () => void } | null>(null);
+const optionAPIComponents = computed<HeaderComponents>(() => (table_props.options?.header || undefined)?.components ?? {});
 </script>
 
 <template>

@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import moment from "moment";
 
-const model = defineModel();
+const model = defineModel<string | string[] | undefined>();
 const props = defineProps({
   returnFormat: {
     type: String,
@@ -13,10 +13,10 @@ const dateInputVal = computed({
   get: () => {
     const format = props.returnFormat;
     const isMultiple = Array.isArray(model.value);
-    let returnValue;
+    let returnValue: Date | Date[] | undefined;
 
     if (isMultiple) {
-      returnValue = model.value
+      returnValue = (model.value as string[])
         .filter((val) => moment(val, format).isValid())
         .map((val) => new Date(moment(val, format).format()));
     } else if (moment(model.value, format).isValid()) {
@@ -25,7 +25,7 @@ const dateInputVal = computed({
 
     return returnValue;
   },
-  set: (value) => {
+  set: (value: Date | Date[] | undefined) => {
     const format = props.returnFormat;
     const isMultiple = Array.isArray(value);
 

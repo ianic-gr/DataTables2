@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { RouterLinkProps } from "vue-router";
 
-interface Props {
-  options?: Record<string, any> & RouterLinkProps;
+export interface Props {
+  options?: Record<string, unknown> & Partial<RouterLinkProps>;
 }
 withDefaults(defineProps<Props>(), {
   options: () => ({ to: "#" }),
@@ -11,7 +11,7 @@ withDefaults(defineProps<Props>(), {
 
 <template>
   <div>
-    <RouterLink v-if="options.to" v-bind="options">
+    <RouterLink v-if="options.to" v-bind="options as RouterLinkProps">
       {{ options.text }}
     </RouterLink>
     <a v-else v-bind="options">{{ options.text }}</a>

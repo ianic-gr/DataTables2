@@ -1,9 +1,6 @@
 <template>
-  <v-app>
-    <v-main>
-      <router-view />
-    </v-main>
-  </v-app>
+  <!-- The <v-app> shell lives in src/layouts/default.vue -->
+  <router-view />
 </template>
 
 <script lang="ts" setup>

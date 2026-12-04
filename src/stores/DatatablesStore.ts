@@ -1,13 +1,14 @@
 import { ref } from "vue";
 import { defineStore } from "pinia";
+import type { TableSection, TableState } from "@/types";
 
 export const useDatatablesStore = defineStore("datatables", () => {
-  const tables = ref([]);
+  const tables = ref<TableState[]>([]);
 
-  const addTable = ({ table_id }) => {
+  const addTable = ({ table_id }: { table_id: string }) => {
     const existingTableIndex = tables.value.findIndex((table) => table.id === table_id);
 
-    const preset = {
+    const preset: Omit<TableState, "id"> = {
       search: {
         query: "",
       },
@@ -31,7 +32,7 @@ export const useDatatablesStore = defineStore("datatables", () => {
     tables.value.push({ id: table_id, ...preset });
   };
 
-  const hashString = async (input) => {
+  const hashString = async (input: string): Promise<string> => {
     const encoder = new TextEncoder();
     const data = encoder.encode(input);
     const hashBuffer = await crypto.subtle.digest("SHA-256", data);
@@ -40,16 +41,16 @@ export const useDatatablesStore = defineStore("datatables", () => {
     return hashHex;
   };
 
-  const setTableHash = ({ table_id, headers }) => {
+  const setTableHash = ({ table_id, headers }: { table_id: string; headers?: unknown[] }) => {
     hashString(JSON.stringify(headers ?? [])).then((hash) => {
       setData({ table_id, name: "options", value: { hash } });
     });
   };
 
-  const setData = ({ table_id, name, value }) => {
+  const setData = ({ table_id, name, value }: { table_id: string; name: TableSection; value: Record<string, unknown> }) => {
     tables.value = tables.value.map((table) => {
-      if (table.id === table_id && table.hasOwnProperty(name)) {
-        const targetObj = table[name];
+      if (table.id === table_id && Object.prototype.hasOwnProperty.call(table, name)) {
+        const targetObj = table[name] as Record<string, unknown>;
 
         if (targetObj && typeof value === "object") {
           for (const prop in value) {
@@ -64,7 +65,7 @@ export const useDatatablesStore = defineStore("datatables", () => {
     });
   };
 
-  const restoreData = ({ table_id, data }) => {
+  const restoreData = ({ table_id, data }: { table_id: string; data: TableState }) => {
     tables.value = tables.value.map((table) => {
       if (table.id === table_id) {
         table = data;
@@ -73,7 +74,7 @@ export const useDatatablesStore = defineStore("datatables", () => {
     });
   };
 
-  const getCurrentTable = (table_id) => {
+  const getCurrentTable = (table_id: string): TableState | undefined => {
     return tables.value.find((table) => {
       return table.id === table_id;
     });

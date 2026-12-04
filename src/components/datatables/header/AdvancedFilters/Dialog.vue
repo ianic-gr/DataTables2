@@ -1,12 +1,13 @@
 <script setup lang="ts">
+import type { AdvancedFilterSavePayload, BusEmits, FilterQuery, ResolvedTableProps } from "@/types";
 import { useDatatablesStore } from "@/stores/DatatablesStore";
 import { useTableState } from "@/composables/useTableState";
 import deepClone from "@/utils/deepClone";
 import { deepEqual } from "@/utils/deepEqual";
 import { useEventBus } from "@vueuse/core";
 
-const table_props = inject<any>("table_props");
-const busEmits = inject<any>("busEmits");
+const table_props = inject<ResolvedTableProps>("table_props")!;
+const busEmits = inject<BusEmits>("busEmits")!;
 
 interface Props {
   showSelected: boolean;
@@ -15,13 +16,13 @@ defineProps<Props>();
 
 const datatablesStore = useDatatablesStore();
 const { advancedFiltersState } = useTableState();
-const bus = useEventBus("advancedFilters");
+const bus = useEventBus<string, AdvancedFilterSavePayload>("advancedFilters");
 
 const { setData } = datatablesStore;
 
 const dialog = defineModel<boolean>({ required: true });
 
-const advancedFiltersData = ref<Record<string, any>>({});
+const advancedFiltersData = ref<FilterQuery>({});
 
 const save = () => {
   const newFilters = Object.entries(advancedFiltersData.value)
@@ -34,7 +35,7 @@ const save = () => {
 
       return value !== null && value !== undefined && value !== "";
     })
-    .reduce((result: any, [key, filter]) => {
+    .reduce((result: FilterQuery, [key, filter]) => {
       result[key] = filter;
       return result;
     }, {});
@@ -53,14 +54,14 @@ const save = () => {
   dialog.value = false;
 };
 
-const listener = (event: string, payload: any) => {
-  if (event === "save") {
+const listener = (event: string, payload?: AdvancedFilterSavePayload) => {
+  if (event === "save" && payload) {
     advancedFiltersData.value[payload.key] = { comparison: payload.comparison, value: payload.value };
     save();
   }
 };
 
-const unsubscribe = bus.on(listener as any);
+const unsubscribe = bus.on(listener);
 
 onMounted(() => {
   advancedFiltersData.value = deepClone(advancedFiltersState.value);

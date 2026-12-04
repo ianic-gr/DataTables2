@@ -1,19 +1,20 @@
 import { ref, watch, computed, nextTick } from "vue";
-import { useDatatablesStore } from "../stores/DatatablesStore";
+import { useDatatablesStore } from "@/stores/DatatablesStore";
+import type { TableProps, TableState } from "@/types";
 
-export function useDatastate(props) {
+export function useDatastate(props: Pick<TableProps, "id" | "headers">) {
   const datatablesStore = useDatatablesStore();
   const { getCurrentTable, setTableHash, hashString } = datatablesStore;
 
   const saving = ref(false);
   const version = 5;
 
-  const tableDataState = computed(() => getCurrentTable(props.id));
+  const tableDataState = computed(() => getCurrentTable(props.id)!);
 
   watch(
     tableDataState,
     async (data) => {
-      if (!data.options.hash) return;
+      if (!data?.options.hash) return;
 
       await dataStateSave(data);
     },
@@ -22,7 +23,7 @@ export function useDatastate(props) {
     },
   );
 
-  const dataStateSave = async (data) => {
+  const dataStateSave = async (data: TableState) => {
     if (saving.value) return;
     saving.value = true;
 
@@ -41,7 +42,7 @@ export function useDatastate(props) {
     saving.value = false;
   };
 
-  const dataStateFetch = () => {
+  const dataStateFetch = (): TableState[] => {
     const storage = localStorage.getItem("datatables-state");
     const data = JSON.parse(storage ?? "[]");
 
@@ -50,7 +51,7 @@ export function useDatastate(props) {
 
   const dataStateGet = () => {
     const fetchedData = dataStateFetch();
-    let storageData = fetchedData.find((table) => table.id === props.id);
+    const storageData = fetchedData.find((table) => table.id === props.id);
 
     return storageData;
   };
@@ -58,9 +59,9 @@ export function useDatastate(props) {
   const checkTableState = async () => {
     const storageVersion = localStorage.getItem("datatables-state-v");
 
-    if (parseInt(storageVersion) !== parseInt(version)) {
+    if (parseInt(storageVersion ?? "") !== version) {
       localStorage.removeItem("datatables-state");
-      localStorage.setItem("datatables-state-v", version);
+      localStorage.setItem("datatables-state-v", String(version));
     }
 
     const currentTableState = dataStateGet();

@@ -3,20 +3,21 @@ import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { getValueByStringPath } from "@/utils/getValueByStringPath";
 import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
+import type { DataItem, DownloadModalRef, Header, ResolvedTableProps, TableRef } from "@/types";
 
 export function useExportExcel() {
-  const table_props = inject("table_props");
-  const tableRef = inject("tableRef");
-  const downloadModal = inject("downloadModal");
+  const table_props = inject<ResolvedTableProps>("table_props")!;
+  const tableRef = inject<TableRef>("tableRef")!;
+  const downloadModal = inject<DownloadModalRef>("downloadModal")!;
 
   const tableHeaders = computed(() => {
-    return table_props.headers.filter((header) => header?.printable !== false);
+    return table_props.headers.filter((header) => header.printable !== false);
   });
 
   // Function to estimate column width based on content length
-  function estimateColumnWidths(headers, dataRows, minWidth = 15) {
+  function estimateColumnWidths(headers: Header[], dataRows: unknown[][], minWidth = 15): XLSX.ColInfo[] {
     return headers.map((header, colIndex) => {
-      const headerLength = header.title.length;
+      const headerLength = header.title?.length ?? 0;
       const maxDataLength = Math.max(
         ...dataRows.map((row) => {
           const cell = row[colIndex];
@@ -27,7 +28,7 @@ export function useExportExcel() {
       const widthFromHeader = headerLength + 5;
       const widthFromData = maxDataLength + 5;
 
-      const customWidth = header.width || 0;
+      const customWidth = Number(header.width) || 0;
 
       // Use the highest value from header, data, or provided width
       return {
@@ -38,22 +39,22 @@ export function useExportExcel() {
 
   // Coerce raw value into a real Date/Number so SheetJS sets the correct
   // cell type before the excelCellFormat (.z) is applied
-  function coerceForFormat(value, format) {
+  function coerceForFormat(value: unknown, format: string) {
     if (value === null || value === undefined || value === "") return value;
 
     // crude heuristic: format strings containing y/m/d/h are date-like
     const isDateFormat = /[ymdh]/i.test(format) && !/[#0]/.test(format);
 
     if (isDateFormat) {
-      const d = value instanceof Date ? value : new Date(value);
+      const d = value instanceof Date ? value : new Date(value as string | number);
       return isNaN(d.getTime()) ? value : d;
     }
 
-    const n = typeof value === "number" ? value : parseFloat(value);
+    const n = typeof value === "number" ? value : parseFloat(String(value));
     return isNaN(n) ? value : n;
   }
 
-  function applyCellFormats(worksheet, headers, rowCount) {
+  function applyCellFormats(worksheet: XLSX.WorkSheet, headers: Header[], rowCount: number) {
     headers.forEach((header, colIndex) => {
       if (!header.excelCellFormat) return;
 
@@ -69,13 +70,13 @@ export function useExportExcel() {
   const exportExcel = async () => {
     try {
       downloadModal.value = true;
-      const items = await tableRef.value.getItemsForPrint();
+      const items = (await tableRef.value?.getItemsForPrint()) ?? [];
 
       // Build header row
       const headerRow = tableHeaders.value.map((header) => header.title);
 
       // Build data rows
-      const dataRows = items.map((item) =>
+      const dataRows: unknown[][] = items.map((item: DataItem) =>
         tableHeaders.value.map((header) => {
           if (header.excelCellFormat) {
             return coerceForFormat(getValueByStringPath(item, header.key), header.excelCellFormat);

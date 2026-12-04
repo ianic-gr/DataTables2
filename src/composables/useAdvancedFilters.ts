@@ -1,8 +1,9 @@
 import { useI18n } from "vue-i18n";
 import { useTableState } from "@/composables/useTableState";
+import type { MenuItem, PluginOptions } from "@/types";
 
 export function useAdvancedFilters() {
-  const datatablesPluginOptions = inject<any>("datatablesPluginOptions");
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
   const { t } = useI18n();
   const { advancedFiltersState } = useTableState();
@@ -10,7 +11,7 @@ export function useAdvancedFilters() {
   const advancedFiltersDialog = ref(false);
 
   const activeAdvancedFilters = computed(() => Object.keys(advancedFiltersState.value).length);
-  const advancedFiltersItems = computed(() => {
+  const advancedFiltersItems = computed<MenuItem[]>(() => {
     return [
       {
         title: `${t("$datatables.advancedFilters")}`,

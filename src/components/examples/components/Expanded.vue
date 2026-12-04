@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 onMounted(() => {
   console.log("Expanded.vue loaded.");
 });

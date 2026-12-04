@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { ComponentPublicInstance } from "vue";
+import type { PluginOptions, ResolvedTableProps, TableExposed } from "@/types";
 import defu from "defu";
 import { useDatatablesStore } from "@/stores/DatatablesStore";
 import { useDatastate } from "@/composables/useDataState";
@@ -14,10 +16,10 @@ const { storeOptions } = useUserState();
 const { saveTableOptions } = useTableState();
 
 const model = defineModel();
-const table_props = inject<any>("table_props");
-const datatablesPluginOptions = inject<any>("datatablesPluginOptions");
+const table_props = inject<ResolvedTableProps>("table_props")!;
+const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
-const tableRef = useTemplateRef("tableRef");
+const tableRef = useTemplateRef<ComponentPublicInstance & TableExposed>("tableRef");
 const downloadModal = ref(false);
 const blueprintInit = ref(false);
 const tableInit = ref(false);
@@ -31,7 +33,7 @@ const { addTable, restoreData } = datatablesStore;
 
 const responsiveHeader = ref(false);
 
-useResizeObserver(tableRef, (entries) => {
+useResizeObserver(() => tableRef.value?.$el, (entries) => {
   if (!tableInit.value) return;
 
   const entry = entries[0];
@@ -62,10 +64,10 @@ onMounted(async () => {
 
   if (!columns.sorted?.length) {
     if (!columns.selected?.length) {
-      columns.selected = table_props.headers.filter((header: any) => !header.hidden).map((header: any) => header.key);
+      columns.selected = table_props.headers.filter((header) => !header.hidden).map((header) => header.key);
     }
 
-    columns.sorted = table_props.headers.map((header: any) => header.key);
+    columns.sorted = table_props.headers.map((header) => header.key);
   }
 
   saveTableOptions(defu(storeOptions.state.value, tableDataState.value.options.state));

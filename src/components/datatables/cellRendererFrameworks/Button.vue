@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { RouterLinkProps } from "vue-router";
 
-interface Props {
-  options?: Record<string, any> & RouterLinkProps;
+export interface Props {
+  options?: Record<string, unknown> & Partial<RouterLinkProps>;
 }
 withDefaults(defineProps<Props>(), {
   options: () => ({ to: "#" }),

@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { PluginOptions } from "@/types";
 import { useI18n } from "vue-i18n";
 
-const datatablesPluginOptions = inject<any>("datatablesPluginOptions");
+const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 const { t } = useI18n();
 const menu = ref(false);
 </script>

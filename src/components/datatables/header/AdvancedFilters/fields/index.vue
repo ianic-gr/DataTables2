@@ -1,16 +1,19 @@
-<script setup>
+<script setup lang="ts">
+import type { BuiltInFilterComponent, FilterQuery, PluginOptions, ResolvedTableProps } from "@/types";
+import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
 import { useTableState } from "@/composables/useTableState";
+import type { Component } from "vue";
 import { VTextField, VAutocomplete, VNumberInput } from "vuetify/components";
 
-const table_props = inject("table_props");
-const datatablesPluginOptions = inject("datatablesPluginOptions");
+const table_props = inject<ResolvedTableProps>("table_props")!;
+const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
-const advancedFiltersData = defineModel();
+const advancedFiltersData = defineModel<FilterQuery>({ default: () => ({}) });
 const emit = defineEmits(["closeDialog", "save"]);
 
 const { tableState } = useTableState();
 
-const defaultFilterComponents = {
+const defaultFilterComponents: Record<BuiltInFilterComponent, Component> = {
   textfield: VTextField,
   select: VAutocomplete,
   number: VNumberInput,
@@ -29,7 +32,7 @@ const advancedFilterHeaders = computed(() => {
   });
 });
 
-const getComponent = (comp) => {
+const getComponent = (comp?: BuiltInFilterComponent | Component): Component => {
   if (!comp) return defaultFilterComponents["textfield"];
   return typeof comp === "string" ? defaultFilterComponents[comp] : comp;
 };
@@ -38,7 +41,7 @@ watch(
   advancedFilterHeaders,
   (v) => {
     v.forEach((item) => {
-      const filterKey = item.advancedFilter?.key ?? item.key;
+      const filterKey = getAdvancedFilter(item)?.key ?? item.key;
 
       if (!Object.hasOwn(advancedFiltersData.value, filterKey)) {
         advancedFiltersData.value[filterKey] = {
@@ -51,7 +54,7 @@ watch(
   { immediate: true },
 );
 
-onMounted(async () => await table_props.options.advancedFilters?.onMounted());
+onMounted(async () => await table_props.options.advancedFilters?.onMounted?.());
 </script>
 
 <template>
@@ -74,10 +77,10 @@ onMounted(async () => await table_props.options.advancedFilters?.onMounted());
         :class="`advanced-filter advanced-filter--${header.key}`"
       >
         <component
-          :is="getComponent(header.advancedFilter?.component)"
-          v-model="advancedFiltersData[header.advancedFilter?.key ?? header.key].value"
-          v-model:comparison="advancedFiltersData[header.advancedFilter?.key ?? header.key].comparison"
-          v-bind="header.advancedFilter?.options"
+          :is="getComponent(getAdvancedFilter(header)?.component)"
+          v-model="advancedFiltersData[getAdvancedFilter(header)?.key ?? header.key]!.value"
+          v-model:comparison="advancedFiltersData[getAdvancedFilter(header)?.key ?? header.key]!.comparison"
+          v-bind="getAdvancedFilter(header)?.options"
           :label="header.title"
           variant="underlined"
           clearable

@@ -1,13 +1,14 @@
 import { useI18n } from "vue-i18n";
+import type { MenuItem, PluginOptions } from "@/types";
 
 export function useColumns() {
-  const datatablesPluginOptions = inject<any>("datatablesPluginOptions");
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
   const { t } = useI18n();
 
-  const columnsRef = ref();
+  const columnsRef = ref<{ openDialog: () => void } | null>(null);
 
-  const columnsItems = computed(() => {
+  const columnsItems = computed<MenuItem[]>(() => {
     return [
       {
         title: `${t("$datatables.columns")}`,

@@ -1,16 +1,17 @@
-<script setup>
+<script setup lang="ts">
+import type { PluginOptions, ResolvedTableProps } from "@/types";
 import { useDatatablesStore } from "@/stores/DatatablesStore";
 import { useTableState } from "@/composables/useTableState";
 import { watchDebounced } from "@vueuse/core";
 import { useTemplateRef } from "vue";
 
-const table_props = inject("table_props");
-const datatablesPluginOptions = inject("datatablesPluginOptions");
+const table_props = inject<ResolvedTableProps>("table_props")!;
+const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
 const { setData } = useDatatablesStore();
 const { searchState } = useTableState();
 
-const search = ref(null);
+const search = ref<string | null>(null);
 const menu = ref(false);
 const searchField = useTemplateRef("searchField"); // Add template ref for the text field
 

@@ -1,13 +1,14 @@
 import { useI18n } from "vue-i18n";
+import type { BusEmits, MenuItem, PluginOptions, ResolvedTableProps } from "@/types";
 
 export function useRefreshTable() {
-  const datatablesPluginOptions = inject<any>("datatablesPluginOptions");
-  const table_props = inject<any>("table_props");
-  const busEmits = inject<any>("busEmits");
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
+  const table_props = inject<ResolvedTableProps>("table_props")!;
+  const busEmits = inject<BusEmits>("busEmits")!;
 
   const { t } = useI18n();
 
-  const refreshTableItems = computed(() => {
+  const refreshTableItems = computed<MenuItem[]>(() => {
     return table_props.api
       ? [
           {
