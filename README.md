@@ -20,6 +20,7 @@ A Vue 3 + Vuetify plugin that wraps `v-data-table`, `v-data-table-server` and `v
 1. [Requirements](#requirements)
 2. [Installation](#installation)
 3. [Setup in a host app](#setup-in-a-host-app)
+   - [Nuxt](#nuxt)
 4. [Quick start](#quick-start)
 5. [Table modes](#table-modes)
 6. [Component API](#component-api)
@@ -112,6 +113,68 @@ createApp(App)
 This registers a global, lazily loaded `<DataTable>` component.
 
 > **Already using vue-i18n?** Merge the `$datatables` block into your existing messages. Don't create a second i18n instance.
+
+### Nuxt
+
+The table keeps its state in `localStorage` and only renders after it mounts in the browser. Register the plugin client-side and put tables inside `<ClientOnly>`; the rest of the page (including data fetching) can still render on the server.
+
+```bash
+npm install @ianicdev/datatables2 vuetify @mdi/font moment @vueuse/core
+npx nuxi module add pinia      # @pinia/nuxt
+npx nuxi module add i18n       # @nuxtjs/i18n
+```
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ["@pinia/nuxt", "@nuxtjs/i18n"],
+  css: ["@mdi/font/css/materialdesignicons.css", "@ianicdev/datatables2/styles.css"],
+  build: { transpile: ["vuetify"] },
+  i18n: { defaultLocale: "en", vueI18n: "./i18n.config.ts" },
+});
+```
+
+```ts
+// i18n/i18n.config.ts  (@nuxtjs/i18n v9+ resolves vueI18n from the i18n/ folder)
+import { en, el, de, pt } from "@ianicdev/datatables2/locale";
+
+export default defineI18nConfig(() => ({
+  legacy: false,
+  locale: "en",
+  fallbackLocale: "en",
+  messages: { en: { $datatables: en }, el: { $datatables: el }, de: { $datatables: de }, pt: { $datatables: pt } },
+}));
+```
+
+```ts
+// plugins/vuetify.ts  (skip if you already set up Vuetify, e.g. with vuetify-nuxt-module)
+import "vuetify/styles";
+import { createVuetify } from "vuetify";
+
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.vueApp.use(createVuetify({ ssr: true }));
+});
+```
+
+```ts
+// plugins/datatables.client.ts  (".client": only runs in the browser)
+import DataTables from "@ianicdev/datatables2";
+
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.vueApp.use(DataTables, { options: { color: "primary" } });
+});
+```
+
+```vue
+<template>
+  <ClientOnly>
+    <DataTable id="users-table" :headers="headers" :data="users" />
+    <template #fallback><v-skeleton-loader type="table" /></template>
+  </ClientOnly>
+</template>
+```
+
+When the package is `npm link`-ed into a Nuxt app, dedupe the shared libraries with `vite: { resolve: { dedupe: [...] } }` in `nuxt.config.ts` (see [Testing inside a host project](#testing-inside-a-host-project-before-publishing)).
 
 ---
 
@@ -606,7 +669,7 @@ The types are **hand-written** in [`lib/index.d.ts`](lib/index.d.ts). Update tha
 
 ```bash
 npm install
-npm run dev          # playground on http://localhost:3000 (src/pages/index.vue)
+npm run dev          # docs, live examples and playground on http://localhost:3000
 npm run lint         # eslint --fix
 npm run type-check   # vue-tsc
 npm run build        # type-check + library build into dist/
@@ -629,8 +692,23 @@ src/
     cellRendererFrameworks/# DTLink, DTButton, DTActionButtons
   composables/             # Filtering, state, export (Excel/CSV/PDF), print
   stores/                  # Pinia: per-table state, hooks registry
-  pages/index.vue          # Playground / demo (not shipped)
+  # --- Docs app (not shipped) ---
+  pages/                   # One docs page per topic (file-based routes)
+  examples/                # Live example SFCs shown on the pages; their source is shown too
+    playground/Playground.vue  # Kitchen-sink table at /playground
+  components/docs/         # DocsPage, DocsExample, DocsDebugPanel, DocsCode, DocsPropsTable
+  docs/                    # Docs nav, snippets, debug helpers
 ```
+
+### Docs app
+
+`npm run dev` serves the documentation: one page per topic, each with live examples. On every example:
+
+- **Code** shows the example's real source (imported with `?raw`).
+- **Debug** opens a panel with a log of state changes, events and API calls, the table's live Pinia state, its `localStorage` entry and the registered hooks. It can also reset that table's saved state.
+- **Remount** mounts the example again from its saved state.
+
+The **Debug** switch in the top bar opens every panel. The sidebar shows the version from `package.json`, and `/changelog` renders [`CHANGELOG.md`](CHANGELOG.md). The language picker switches vue-i18n and Vuetify together. The theme button switches between light, dark and the system theme (saved in `localStorage["docs-theme"]`). Examples import `@ianicdev/datatables2` like a host app would; `vite.config.mts` points that name at `src/`. To add an example, see the "Debugging" page (`/debugging`).
 
 ### Testing inside a host project before publishing
 
@@ -659,10 +737,11 @@ export default defineConfig({
 ## Releasing
 
 1. Update `lib/index.d.ts` and `lib/locale/*` if the public API or strings changed.
-2. Bump the version: `npm version patch|minor|major`.
-3. Build: `npm run build`. This must pass type-checking.
-4. Publish: `npm publish` (the package is public on the npm registry).
-5. Push the commit and tag: `git push --follow-tags`.
+2. Move the `Unreleased` entries in [`CHANGELOG.md`](CHANGELOG.md) under the new version.
+3. Bump the version: `npm version patch|minor|major`.
+4. Build: `npm run build`. This must pass type-checking.
+5. Publish: `npm publish` (the package is public on the npm registry).
+6. Push the commit and tag: `git push --follow-tags`.
 
 Only `dist/` and `lib/` are published (see `files` in `package.json`).
 

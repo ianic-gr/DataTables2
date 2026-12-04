@@ -12,6 +12,9 @@ import * as path from "path";
 // Utilities
 import { defineConfig } from "vite";
 import { fileURLToPath, URL } from "node:url";
+import { readFileSync } from "node:fs";
+
+const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -62,11 +65,15 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ["vuetify", "vue-router"],
   },
-  define: { "process.env": {} },
+  define: { "process.env": {}, __APP_VERSION__: JSON.stringify(version) },
   resolve: {
-    alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-    },
+    alias: [
+      { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+      // Docs examples import the package by name, like a host app would.
+      // Point those imports at the source instead of the built dist/.
+      { find: /^@ianicdev\/datatables2$/, replacement: fileURLToPath(new URL("./src/plugins/dataTables.ts", import.meta.url)) },
+      { find: /^@ianicdev\/datatables2\/locale$/, replacement: fileURLToPath(new URL("./lib/locale/index.js", import.meta.url)) },
+    ],
     extensions: [".js", ".json", ".jsx", ".mjs", ".ts", ".tsx", ".vue"],
   },
   build: {

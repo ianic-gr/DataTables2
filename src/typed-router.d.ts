@@ -38,9 +38,93 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/examples/': RouteRecordInfo<
-      '/examples/',
-      '/examples',
+    '/advanced-filters': RouteRecordInfo<
+      '/advanced-filters',
+      '/advanced-filters',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/cell-renderers': RouteRecordInfo<
+      '/cell-renderers',
+      '/cell-renderers',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/changelog': RouteRecordInfo<
+      '/changelog',
+      '/changelog',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/columns': RouteRecordInfo<
+      '/columns',
+      '/columns',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/debugging': RouteRecordInfo<
+      '/debugging',
+      '/debugging',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/export': RouteRecordInfo<
+      '/export',
+      '/export',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/hard-filters': RouteRecordInfo<
+      '/hard-filters',
+      '/hard-filters',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/i18n': RouteRecordInfo<
+      '/i18n',
+      '/i18n',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/methods': RouteRecordInfo<
+      '/methods',
+      '/methods',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/options': RouteRecordInfo<
+      '/options',
+      '/options',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/playground': RouteRecordInfo<
+      '/playground',
+      '/playground',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/state': RouteRecordInfo<
+      '/state',
+      '/state',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/table-modes': RouteRecordInfo<
+      '/table-modes',
+      '/table-modes',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -66,9 +150,105 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/examples/index.vue': {
+    'src/pages/advanced-filters.vue': {
       routes:
-        | '/examples/'
+        | '/advanced-filters'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/cell-renderers.vue': {
+      routes:
+        | '/cell-renderers'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/changelog.vue': {
+      routes:
+        | '/changelog'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/columns.vue': {
+      routes:
+        | '/columns'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/debugging.vue': {
+      routes:
+        | '/debugging'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/export.vue': {
+      routes:
+        | '/export'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/hard-filters.vue': {
+      routes:
+        | '/hard-filters'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/i18n.vue': {
+      routes:
+        | '/i18n'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/methods.vue': {
+      routes:
+        | '/methods'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/options.vue': {
+      routes:
+        | '/options'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/playground.vue': {
+      routes:
+        | '/playground'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/state.vue': {
+      routes:
+        | '/state'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/table-modes.vue': {
+      routes:
+        | '/table-modes'
       views:
         | never
       pathParamNames:
