@@ -1,6 +1,6 @@
-import { inject, computed } from "vue";
-import { useDatatablesStore } from "@/stores/DatatablesStore";
 import type { Header, ResolvedTableProps, TablePageOptions } from "@/types";
+import { computed, inject } from "vue";
+import { useDatatablesStore } from "@/stores/DatatablesStore";
 
 export function useTableState() {
   const { setData, getCurrentTable } = useDatatablesStore();
@@ -16,7 +16,9 @@ export function useTableState() {
   });
 
   const headersState = computed(() => {
-    if (!table_props?.headers.length) return null;
+    if (!table_props?.headers.length) {
+      return null;
+    }
 
     const selected = tableState.value.options?.columns.selected ?? [];
     const sorted = tableState.value.options?.columns.sorted ?? [];

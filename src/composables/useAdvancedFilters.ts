@@ -1,6 +1,6 @@
+import type { MenuItem, PluginOptions } from "@/types";
 import { useI18n } from "vue-i18n";
 import { useTableState } from "@/composables/useTableState";
-import type { MenuItem, PluginOptions } from "@/types";
 
 export function useAdvancedFilters() {
   const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;

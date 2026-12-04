@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DataItem, Header } from "@/types";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { $, byText, click, mountDataTable, openMoreMenu, waitUntil } from "../helpers";
 
 const mocks = vi.hoisted(() => ({
@@ -92,8 +92,11 @@ describe("export from the header", () => {
     const get = vi.fn(
       ({ itemsPerPage }: { itemsPerPage?: number }) =>
         new Promise((resolve) => {
-          if (itemsPerPage === -1) finish = () => resolve({ data, total: 30 });
-          else resolve({ data: data.slice(0, 10), total: 30 });
+          if (itemsPerPage === -1) {
+            finish = () => resolve({ data, total: 30 });
+          } else {
+            resolve({ data: data.slice(0, 10), total: 30 });
+          }
         }),
     );
     await mountDataTable({ headers, api: { get } });

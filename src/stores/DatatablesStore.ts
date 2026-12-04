@@ -1,6 +1,6 @@
-import { ref } from "vue";
-import { defineStore } from "pinia";
 import type { TableSection, TableState } from "@/types";
+import { defineStore } from "pinia";
+import { ref } from "vue";
 
 export const useDatatablesStore = defineStore("datatables", () => {
   const tables = ref<TableState[]>([]);

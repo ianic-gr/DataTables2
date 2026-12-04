@@ -1,93 +1,103 @@
 <script setup lang="ts">
-import type { ComponentPublicInstance } from "vue";
-import type { PluginOptions, ResolvedTableProps, TableExposed } from "@/types";
-import defu from "defu";
-import { useDatatablesStore } from "@/stores/DatatablesStore";
-import { useDatastate } from "@/composables/useDataState";
-import { useUserState } from "@/composables/useUserState.ts";
-import { useTableState } from "@/composables/useTableState";
-import { useResizeObserver } from "@vueuse/core";
+  import type { PluginOptions, ResolvedTableProps, TableExposed } from "@/types";
+  import type { ComponentPublicInstance } from "vue";
+  import { useResizeObserver } from "@vueuse/core";
+  import defu from "defu";
+  import { useDatastate } from "@/composables/useDataState";
+  import { useTableState } from "@/composables/useTableState";
+  import { useUserState } from "@/composables/useUserState.ts";
+  import { useDatatablesStore } from "@/stores/DatatablesStore";
+  import { applyUserColumns } from "@/utils/applyUserColumns";
 
-const Table = defineAsyncComponent(() => import("@/components/datatables/Table.vue"));
-const TableVirtual = defineAsyncComponent(() => import("@/components/datatables/TableVirtual.vue"));
-const TableServer = defineAsyncComponent(() => import("@/components/datatables/TableServer.vue"));
+  const Table = defineAsyncComponent(() => import("@/components/datatables/Table.vue"));
+  const TableVirtual = defineAsyncComponent(() => import("@/components/datatables/TableVirtual.vue"));
+  const TableServer = defineAsyncComponent(() => import("@/components/datatables/TableServer.vue"));
 
-const { storeOptions } = useUserState();
-const { saveTableOptions } = useTableState();
+  const { storeOptions } = useUserState();
+  const { saveTableOptions } = useTableState();
 
-const model = defineModel();
-const table_props = inject<ResolvedTableProps>("table_props")!;
-const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
+  const model = defineModel<unknown[]>();
+  const table_props = inject<ResolvedTableProps>("table_props")!;
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
-const tableRef = useTemplateRef<ComponentPublicInstance & TableExposed>("tableRef");
-const downloadModal = ref(false);
-const blueprintInit = ref(false);
-const tableInit = ref(false);
+  const tableRef = useTemplateRef<ComponentPublicInstance & TableExposed>("tableRef");
+  const downloadModal = ref(false);
+  const blueprintInit = ref(false);
+  const tableInit = ref(false);
 
-const busEmits = defineEmits(["refreshTable", "refetchData", "advancedFilters:update", "hardFilters:update"]);
+  const busEmits = defineEmits(["refreshTable", "refetchData", "advancedFilters:update", "hardFilters:update"]);
 
-const datatablesStore = useDatatablesStore();
-const { dataStateGet, tableDataState, checkTableState } = useDatastate(table_props);
+  const datatablesStore = useDatatablesStore();
+  const { dataStateGet, tableDataState, checkTableState } = useDatastate(table_props);
 
-const { addTable, restoreData } = datatablesStore;
+  const { addTable, restoreData } = datatablesStore;
 
-const responsiveHeader = ref(false);
+  const responsiveHeader = ref(false);
 
-useResizeObserver(() => tableRef.value?.$el, (entries) => {
-  if (!tableInit.value) return;
+  useResizeObserver(
+    () => tableRef.value?.$el,
+    (entries) => {
+      if (!tableInit.value) return;
 
-  const entry = entries[0];
-  const { width } = entry.contentRect;
+      const entry = entries[0];
+      const { width } = entry.contentRect;
 
-  responsiveHeader.value = width < 950;
-});
+      responsiveHeader.value = width < 950;
+    },
+  );
 
-const headerVisibility = computed(() => {
-  const headerOption = table_props.options?.header;
+  const headerVisibility = computed(() => {
+    const headerOption = table_props.options?.header;
 
-  return headerOption === undefined || (typeof headerOption === "object" && headerOption !== null);
-});
+    return headerOption === undefined || (typeof headerOption === "object" && headerOption !== null);
+  });
 
-onMounted(async () => {
-  addTable({ table_id: table_props.id });
+  onMounted(async () => {
+    addTable({ table_id: table_props.id });
 
-  await checkTableState();
+    await checkTableState();
 
-  const tableData = dataStateGet();
+    const tableData = dataStateGet();
 
-  if (tableData) {
-    restoreData({ table_id: table_props.id, data: tableData });
-  }
-
-  const options = tableDataState.value.options;
-  const columns = options.columns;
-
-  if (!columns.sorted?.length) {
-    if (!columns.selected?.length) {
-      columns.selected = table_props.headers.filter((header) => !header.hidden).map((header) => header.key);
+    if (tableData) {
+      restoreData({ table_id: table_props.id, data: tableData });
     }
 
-    columns.sorted = table_props.headers.map((header) => header.key);
-  }
+    const options = tableDataState.value.options;
+    const columns = options.columns;
 
-  saveTableOptions(defu(storeOptions.state.value, tableDataState.value.options.state));
+    if (!columns.sorted?.length) {
+      if (!columns.selected?.length) {
+        columns.selected = table_props.headers.filter((header) => !header.hidden).map((header) => header.key);
+      }
 
-  blueprintInit.value = true;
+      columns.sorted = table_props.headers.map((header) => header.key);
+    }
 
-  await nextTick();
-  tableInit.value = true;
-});
+    const userColumns = storeOptions.columns.value;
+    if (userColumns.selected || userColumns.sorted) {
+      const headerKeys = table_props.headers.map((header) => header.key);
+      Object.assign(columns, applyUserColumns(columns, userColumns, headerKeys));
+    }
 
-onBeforeUnmount(() => {
-  tableInit.value = false;
-});
+    saveTableOptions(defu(storeOptions.state.value, tableDataState.value.options.state));
 
-provide("busEmits", busEmits);
-provide("tableRef", tableRef);
-provide("tableState", tableDataState);
-provide("downloadModal", downloadModal);
+    blueprintInit.value = true;
 
-defineExpose({ tableRef });
+    await nextTick();
+    tableInit.value = true;
+  });
+
+  onBeforeUnmount(() => {
+    tableInit.value = false;
+  });
+
+  provide("busEmits", busEmits);
+  provide("tableRef", tableRef);
+  provide("tableState", tableDataState);
+  provide("downloadModal", downloadModal);
+
+  defineExpose({ tableRef });
 </script>
 
 <template>
@@ -96,12 +106,13 @@ defineExpose({ tableRef });
       <v-card-title v-if="headerVisibility">
         <DatatablesHeader :key="responsiveHeader ? 'responsive' : 'full'" :responsive-header />
       </v-card-title>
+
       <v-card-text class="pa-0">
         <component
           :is="table_props.api ? TableServer : table_props.virtual ? TableVirtual : Table"
           v-if="tableInit"
-          ref="tableRef"
           :key="table_props.api ? 'server' : 'client'"
+          ref="tableRef"
           v-model="model"
         />
       </v-card-text>
@@ -129,27 +140,27 @@ defineExpose({ tableRef });
 </template>
 
 <style lang="scss">
-.datatables-v2 {
-  th.v-data-table__td.v-data-table__th,
-  th.v-data-table__td.v-data-table__th.v-data-table__th--sticky {
-    .v-theme--light & {
-      background-color: #f5f5f5;
-    }
-    border-top: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+  .datatables-v2 {
+    th.v-data-table__td.v-data-table__th,
+    th.v-data-table__td.v-data-table__th.v-data-table__th--sticky {
+      .v-theme--light & {
+        background-color: #f5f5f5;
+      }
+      border-top: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
 
-    &:not(:last-child) {
+      &:not(:last-child) {
+        border-right: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+      }
+    }
+
+    td.v-data-table__td:not(:last-child) {
       border-right: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
     }
   }
 
-  td.v-data-table__td:not(:last-child) {
-    border-right: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+  .options-list {
+    .v-list-item__spacer {
+      width: 10px !important;
+    }
   }
-}
-
-.options-list {
-  .v-list-item__spacer {
-    width: 10px !important;
-  }
-}
 </style>

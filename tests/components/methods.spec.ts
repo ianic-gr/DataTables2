@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
 import type { ApiGetParams, DataItem, HardFilter, Header } from "@/types";
+import { describe, expect, it, vi } from "vitest";
 import Blueprint from "@/components/datatables/Blueprint.vue";
 import { columnTitles, firstColumn, mountDataTable, waitUntil } from "../helpers";
 
@@ -38,9 +38,7 @@ describe("refreshTable()", () => {
     await waitUntil(() => expect(firstColumn(w)).toEqual(["BMW"]));
   });
 
-  // BUG: the README documents `columns: { selected, sorted }` in userOptions, but
-  // useUserState stores it and nothing reads it. Remove `.fails` once it is applied.
-  it.fails("applies userOptions.columns after remounting", async () => {
+  it("applies userOptions.columns after remounting", async () => {
     const w = await mountDataTable({ headers, data });
 
     await w.vm.refreshTable({ columns: { selected: ["year", "make"], sorted: ["year", "make", "model"] } });
@@ -48,10 +46,20 @@ describe("refreshTable()", () => {
     await waitUntil(() => expect(columnTitles(w)).toEqual(["Year", "Make"]), 1000);
   });
 
+  it("keeps the current order when userOptions.columns only has selected", async () => {
+    const w = await mountDataTable({ headers, data });
+
+    await w.vm.refreshTable({ columns: { selected: ["year", "make"] } });
+
+    await waitUntil(() => expect(columnTitles(w)).toEqual(["Make", "Year"]), 1000);
+  });
+
   it("stops after 99 calls to prevent remount loops", async () => {
     const w = await mountDataTable({ headers, data });
 
-    for (let i = 0; i < 105; i++) await w.vm.refreshTable();
+    for (let i = 0; i < 105; i++) {
+      await w.vm.refreshTable();
+    }
 
     expect(w.emitted("refreshTable")).toHaveLength(99);
   });
@@ -84,10 +92,7 @@ describe("refetchData()", () => {
     await waitUntil(() => expect(api.get.mock.calls[calls]?.[0]).toMatchObject(forcedState));
   });
 
-  // BUG: after the forced request, the table reacts to its own option changes and calls
-  // the api twice more: once with page 2 but itemsPerPage 10, then without the forced
-  // search. The rows on screen end up unfiltered. Remove `.fails` once fixed.
-  it.fails("keeps the forced state for the rows on screen", async () => {
+  it("calls the api once with the forced state and keeps it", async () => {
     const api = makeApi();
     const w = await mountDataTable({ headers, api });
     await waitUntil(() => api.get.mock.calls.length > 0);
@@ -98,6 +103,46 @@ describe("refetchData()", () => {
 
     expect(api.get.mock.calls.length).toBe(calls + 1);
     expect(api.get.mock.calls.at(-1)![0]).toMatchObject(forcedState);
+  });
+
+  it("shows the forced search in the table state", async () => {
+    const api = makeApi();
+    const w = await mountDataTable({ headers, api });
+    await waitUntil(() => api.get.mock.calls.length > 0);
+
+    await w.vm.refetchData({ state: forcedState });
+
+    await waitUntil(() => {
+      const saved = JSON.parse(localStorage.getItem("datatables-state")!)[0];
+      expect(saved.search.query).toBe("bmw");
+      expect(saved.options.state).toMatchObject({ page: 2, itemsPerPage: 25 });
+    });
+  });
+
+  it("does not force an earlier state again on a plain refetch", async () => {
+    const api = makeApi();
+    const w = await mountDataTable({ headers, api });
+    await waitUntil(() => api.get.mock.calls.length > 0);
+    await w.vm.refetchData({ state: { page: 2 } });
+    await waitUntil(() => expect(api.get.mock.calls.at(-1)![0]).toMatchObject({ page: 2 }));
+
+    await w.find(".v-data-table-footer__pagination button[aria-label='Next page']").trigger("click");
+    await waitUntil(() => expect(api.get.mock.calls.at(-1)![0]).toMatchObject({ page: 3 }));
+    const calls = api.get.mock.calls.length;
+    await w.vm.refetchData();
+
+    await waitUntil(() => expect(api.get.mock.calls.length).toBe(calls + 1));
+    expect(api.get.mock.calls.at(-1)![0]).toMatchObject({ page: 3 });
+  });
+
+  it("applies userOptions.columns without remounting", async () => {
+    const api = makeApi();
+    const w = await mountDataTable({ headers, api });
+    await waitUntil(() => api.get.mock.calls.length > 0);
+
+    await w.vm.refetchData({ columns: { selected: ["model", "year"], sorted: ["year", "model"] } });
+
+    await waitUntil(() => expect(columnTitles(w)).toEqual(["Year", "Model"]));
   });
 
   it("does nothing on client tables", async () => {

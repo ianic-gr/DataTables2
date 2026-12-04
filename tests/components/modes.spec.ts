@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
 import type { ApiGetParams, DataItem, Header, TableApi } from "@/types";
+import { describe, expect, it, vi } from "vitest";
 import TableServer from "@/components/datatables/TableServer.vue";
 import { $, byText, click, firstColumn, mountDataTable, waitUntil } from "../helpers";
 

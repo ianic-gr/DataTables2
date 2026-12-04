@@ -1,15 +1,15 @@
 <script setup lang="ts">
-/**
- * Expanded-row renderer. Receives `params: { columns, item }`.
- */
-import type { Car } from "@/examples/data/cars";
+  /**
+   * Expanded-row renderer. Receives `params: { columns, item }`.
+   */
+  import type { Car } from "@/examples/data/cars";
 
-interface Props {
-  params: { item: Car; columns: unknown[] };
-}
-const props = defineProps<Props>();
+  interface Props {
+    params: { item: Car; columns: unknown[] };
+  }
+  const props = defineProps<Props>();
 
-const car = computed(() => props.params.item);
+  const car = computed(() => props.params.item);
 </script>
 
 <template>
@@ -18,14 +18,17 @@ const car = computed(() => props.params.item);
       <div class="text-caption text-medium-emphasis">Dealer</div>
       {{ car.dealer.city }}, {{ car.dealer.country }}
     </div>
+
     <div>
       <div class="text-caption text-medium-emphasis">Engine</div>
       {{ car.engine }} · {{ car.horsepower }} hp
     </div>
+
     <div>
       <div class="text-caption text-medium-emphasis">Price</div>
       € {{ car.price.toLocaleString() }}
     </div>
+
     <div>
       <div class="text-caption text-medium-emphasis">Tags</div>
       {{ car.tags.join(", ") || "-" }}

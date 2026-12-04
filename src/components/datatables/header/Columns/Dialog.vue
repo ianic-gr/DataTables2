@@ -1,73 +1,73 @@
 <script setup lang="ts">
-import type { Header, PluginOptions, ResolvedTableProps } from "@/types";
-import { useSortable } from "@vueuse/integrations/useSortable";
-import type { SortableEvent } from "sortablejs";
-import { useTableState } from "@/composables/useTableState";
-import { useDatastate } from "@/composables/useDataState";
-import { deepEqual } from "@/utils/deepEqual";
+  import type { Header, PluginOptions, ResolvedTableProps } from "@/types";
+  import type { SortableEvent } from "sortablejs";
+  import { useSortable } from "@vueuse/integrations/useSortable";
+  import { useDatastate } from "@/composables/useDataState";
+  import { useTableState } from "@/composables/useTableState";
+  import { deepEqual } from "@/utils/deepEqual";
 
-const table_props = inject<ResolvedTableProps>("table_props")!;
-const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
+  const table_props = inject<ResolvedTableProps>("table_props")!;
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
-const { tableState } = useTableState();
-const { tableDataState } = useDatastate(table_props);
+  const { tableState } = useTableState();
+  const { tableDataState } = useDatastate(table_props);
 
-const componentKey = ref(0);
-const listRef = useTemplateRef("listRef");
-const dialog = ref(false);
-const sortedHeaders = ref<Header[]>([]);
+  const componentKey = ref(0);
+  const listRef = useTemplateRef("listRef");
+  const dialog = ref(false);
+  const sortedHeaders = ref<Header[]>([]);
 
-const selectedList = ref<string[]>([]);
-const sortedList = ref<string[]>([]);
+  const selectedList = ref<string[]>([]);
+  const sortedList = ref<string[]>([]);
 
-const openDialog = () => {
-  dialog.value = true;
-};
+  const openDialog = () => {
+    dialog.value = true;
+  };
 
-onMounted(async () => {
-  selectedList.value = tableState.value.options.columns?.selected ?? [];
-  sortedList.value = tableState.value.options.columns?.sorted ?? [];
+  onMounted(async () => {
+    selectedList.value = tableState.value.options.columns?.selected ?? [];
+    sortedList.value = tableState.value.options.columns?.sorted ?? [];
 
-  sortedHeaders.value = sortedList.value
-    .map((sortedHeader) => table_props.headers.find((header) => header.key === sortedHeader))
-    .filter((header): header is Header => header !== undefined);
+    sortedHeaders.value = sortedList.value
+      .map((sortedHeader) => table_props.headers.find((header) => header.key === sortedHeader))
+      .filter((header): header is Header => header !== undefined);
 
-  await nextTick();
+    await nextTick();
 
-  const { option } = useSortable(() => listRef.value?.$el, sortedHeaders, {
-    onUpdate: async (evt: SortableEvent) => {
-      await nextTick();
+    const { option } = useSortable(() => listRef.value?.$el, sortedHeaders, {
+      onUpdate: async (evt: SortableEvent) => {
+        await nextTick();
 
-      const newSortedList = Array.from(evt.from.children).map(function (item) {
-        return item.getAttribute("header-keys") ?? "";
-      });
+        const newSortedList = Array.from(evt.from.children).map(function (item) {
+          return item.getAttribute("header-keys") ?? "";
+        });
 
-      if (!deepEqual(newSortedList, sortedList.value)) {
-        sortedList.value = newSortedList;
-      }
-    },
+        if (!deepEqual(newSortedList, sortedList.value)) {
+          sortedList.value = newSortedList;
+        }
+      },
+    });
+
+    option("animation", 200);
   });
 
-  option("animation", 200);
-});
+  const save = () => {
+    if (
+      !deepEqual(selectedList.value, tableState.value.options.columns?.selected)
+      || !deepEqual(sortedList.value, tableState.value.options.columns?.sorted)
+    ) {
+      tableDataState.value.options.columns.selected = selectedList.value;
+      tableDataState.value.options.columns.sorted = sortedList.value;
+    }
 
-const save = () => {
-  if (
-    !deepEqual(selectedList.value, tableState.value.options.columns?.selected) ||
-    !deepEqual(sortedList.value, tableState.value.options.columns?.sorted)
-  ) {
-    tableDataState.value.options.columns.selected = selectedList.value;
-    tableDataState.value.options.columns.sorted = sortedList.value;
-  }
+    dialog.value = false;
+  };
 
-  dialog.value = false;
-};
-
-defineExpose({ openDialog });
+  defineExpose({ openDialog });
 </script>
 
 <template>
-  <v-dialog v-model="dialog" max-width="500" eager :retain-focus="false">
+  <v-dialog v-model="dialog" eager max-width="500" :retain-focus="false">
     <template #default="{ isActive }">
       <v-card rounded="lg">
         <v-card-title class="d-flex justify-space-between align-center">
@@ -85,12 +85,12 @@ defineExpose({ openDialog });
             <v-list-item
               v-for="(header, i) in sortedHeaders"
               :key="`${componentKey}-${i}`"
-              :title="header?.title"
               :header-keys="header?.key"
+              :title="header?.title"
               @click="() => {}"
             >
               <template #prepend>
-                <v-checkbox v-model="selectedList" :value="header?.key" hide-details />
+                <v-checkbox v-model="selectedList" hide-details :value="header?.key" />
               </template>
 
               <template #append>
@@ -105,7 +105,13 @@ defineExpose({ openDialog });
         <v-card-actions class="my-2 d-flex justify-end">
           <v-btn class="text-none" :text="$t('$datatables.cancel')" @click="isActive.value = false" />
 
-          <v-btn class="text-none" color="primary" :text="$t('$datatables.submit')" variant="flat" @click="save" />
+          <v-btn
+            class="text-none"
+            color="primary"
+            :text="$t('$datatables.submit')"
+            variant="flat"
+            @click="save"
+          />
         </v-card-actions>
       </v-card>
     </template>

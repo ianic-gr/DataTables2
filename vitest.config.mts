@@ -1,5 +1,5 @@
-import { defineConfig } from "vitest/config";
 import type { PluginOption } from "vite";
+import { defineConfig } from "vitest/config";
 import viteConfig from "./vite.config.mts";
 
 // Tests don't need styles. Vuetify's custom Sass settings (styles.configFile) emit

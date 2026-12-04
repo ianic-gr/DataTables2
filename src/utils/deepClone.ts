@@ -1,4 +1,4 @@
-export default function <T>(data: T): T {
+export default function deepClone<T>(data: T): T {
   if (data === null || typeof data !== "object") {
     return data;
   }

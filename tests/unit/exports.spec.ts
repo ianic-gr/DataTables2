@@ -1,11 +1,11 @@
+import type { DataItem, Header, TableOptions } from "@/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref, shallowRef } from "vue";
 import * as XLSX from "xlsx";
+import { useDownload } from "@/composables/useDownload";
 import { useExportExcel } from "@/composables/useExportExcel";
 import { useExportPDF } from "@/composables/useExportPDF";
 import { usePrint } from "@/composables/usePrint";
-import { useDownload } from "@/composables/useDownload";
-import type { DataItem, Header, TableOptions } from "@/types";
 import { makeTableProps, withSetup } from "../helpers";
 
 const mocks = vi.hoisted(() => ({
@@ -35,7 +35,7 @@ vi.mock("jspdf", () => ({
   ),
 }));
 vi.mock("xlsx", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("xlsx")>();
+  const actual = await importOriginal<typeof XLSX>();
   mocks.appendSheet.mockImplementation(actual.utils.book_append_sheet);
   return { ...actual, utils: { ...actual.utils, book_append_sheet: mocks.appendSheet } };
 });
@@ -105,7 +105,7 @@ describe("useExportExcel", () => {
     const { sheet } = await exportSheet();
 
     // Number format: "30000.5" becomes a number, value() is ignored
-    expect(sheet.D2).toMatchObject({ t: "n", v: 30000.5, z: "#,##0.00" });
+    expect(sheet.D2).toMatchObject({ t: "n", v: 30_000.5, z: "#,##0.00" });
     // Date format: the ISO string becomes a real date
     expect(sheet.E2.t).toBe("d");
     expect(new Date(sheet.E2.v).toISOString()).toBe("2024-01-10T00:00:00.000Z");

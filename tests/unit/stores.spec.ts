@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createPinia, setActivePinia } from "pinia";
-import { flushPromises } from "@vue/test-utils";
-import { useDatatablesStore } from "@/stores/DatatablesStore";
-import { useDatatablesHooksStore } from "@/stores/DatatablesHooksStore";
-import { useDocsStore } from "@/stores/docsStore";
 import type { TableState } from "@/types";
+import { flushPromises } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useDatatablesHooksStore } from "@/stores/DatatablesHooksStore";
+import { useDatatablesStore } from "@/stores/DatatablesStore";
+import { useDocsStore } from "@/stores/docsStore";
 
 beforeEach(() => {
   setActivePinia(createPinia());
@@ -133,7 +133,9 @@ describe("docsStore", () => {
 
   it("keeps at most 200 entries per table", () => {
     const store = useDocsStore();
-    for (let i = 0; i < 205; i++) store.log("t1", "log", `entry ${i}`);
+    for (let i = 0; i < 205; i++) {
+      store.log("t1", "log", `entry ${i}`);
+    }
 
     expect(store.logs.t1).toHaveLength(200);
     expect(store.logs.t1![0]!.label).toBe("entry 204");

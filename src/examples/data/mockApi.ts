@@ -8,8 +8,8 @@
  * so the examples also show `returnObjectAttributesMap`.
  */
 
-import _ from "lodash";
 import type { Car } from "./cars";
+import _ from "lodash";
 
 type Comparison = ">" | "<" | ">=" | "<=" | "=";
 
@@ -29,22 +29,29 @@ export interface MockApiResponse {
 
 const compare = (a: number, b: number, comparison: Comparison = "=") => {
   switch (comparison) {
-    case ">":
+    case ">": {
       return a > b;
-    case "<":
+    }
+    case "<": {
       return a < b;
-    case ">=":
+    }
+    case ">=": {
       return a >= b;
-    case "<=":
+    }
+    case "<=": {
       return a <= b;
-    default:
+    }
+    default: {
       return a === b;
+    }
   }
 };
 
 const matches = (rowValue: unknown, filter: { value?: any; comparison?: Comparison }) => {
   const { value, comparison } = filter;
-  if (value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length)) return true;
+  if (value === null || value === undefined || value === "" || (Array.isArray(value) && value.length === 0)) {
+    return true;
+  }
 
   if (typeof rowValue === "number" && !Array.isArray(value)) {
     return compare(rowValue, Number(value), comparison);
@@ -82,7 +89,7 @@ export function createMockApi(rows: Car[], latency = 400) {
       }
     }
 
-    if (sortBy.length) {
+    if (sortBy.length > 0) {
       result = _.orderBy(
         result,
         sortBy.map((sort) => (row: Car) => _.get(row, sort.key)),

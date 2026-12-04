@@ -1,10 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import type { DataItem, Header } from "@/types";
 import { flushPromises, mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, markRaw } from "vue";
 import { createVuetify } from "vuetify";
-import type { DataItem, Header } from "@/types";
-import Datepicker from "@/components/datatables/header/AdvancedFilters/fields/components/Datepicker.vue";
 import Comparison from "@/components/datatables/header/AdvancedFilters/fields/components/Comparison.vue";
+import Datepicker from "@/components/datatables/header/AdvancedFilters/fields/components/Datepicker.vue";
 import { useDatatablesStore } from "@/stores/DatatablesStore";
 import { $, $$, byText, click, columnTitles, firstColumn, mountDataTable, openMoreMenu, waitUntil } from "../helpers";
 
@@ -21,7 +21,9 @@ const dialog = (title: string) =>
   $$(".v-overlay--active .v-overlay__content").find((node) => node.textContent?.includes(title));
 
 async function typeInto(input: Element | null | undefined, value: string) {
-  if (!input) throw new Error("input not found");
+  if (!input) {
+    throw new Error("input not found");
+  }
   (input as HTMLInputElement).value = value;
   input.dispatchEvent(new Event("input"));
   await flushPromises();
@@ -172,10 +174,10 @@ describe("advanced filters dialog", () => {
         setup(props, { emit }) {
           return () =>
             h("input", {
-              class: "custom-filter",
-              placeholder: props.placeholder,
+              "class": "custom-filter",
+              "placeholder": props.placeholder,
               "data-label": props.label,
-              onInput: (e: Event) => emit("update:modelValue", (e.target as HTMLInputElement).value),
+              "onInput": (e: Event) => emit("update:modelValue", (e.target as HTMLInputElement).value),
             });
         },
       }),
@@ -267,7 +269,7 @@ describe("columns dialog", () => {
   }
 
   const checkbox = (content: HTMLElement, key: string) =>
-    content.querySelector<HTMLInputElement>(`input[type="checkbox"][value="${key}"]`);
+    content.querySelector<HTMLInputElement>(`input[type="checkbox"][value="${CSS.escape(key)}"]`);
 
   it("lists every column with hidden ones unchecked", async () => {
     await mountDataTable({ headers, data });
@@ -329,7 +331,7 @@ describe("clear table data dialog", () => {
   }
 
   const option = (content: HTMLElement, value: string) =>
-    content.querySelector<HTMLInputElement>(`input[type="checkbox"][value="${value}"]`)!;
+    content.querySelector<HTMLInputElement>(`input[type="checkbox"][value="${CSS.escape(value)}"]`)!;
 
   async function prepareState() {
     const w = await mountDataTable({ headers, data, hardFilters, options: noSelect });

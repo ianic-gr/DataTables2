@@ -1,5 +1,5 @@
-import { useI18n } from "vue-i18n";
 import type { BusEmits, MenuItem, PluginOptions, ResolvedTableProps } from "@/types";
+import { useI18n } from "vue-i18n";
 
 export function useRefreshTable() {
   const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { RouterLinkProps } from "vue-router";
+  import type { RouterLinkProps } from "vue-router";
 
-export interface Props {
-  options?: Record<string, unknown> & Partial<RouterLinkProps>;
-}
-withDefaults(defineProps<Props>(), {
-  options: () => ({ to: "#" }),
-});
+  export interface Props {
+    options?: Record<string, unknown> & Partial<RouterLinkProps>;
+  }
+  withDefaults(defineProps<Props>(), {
+    options: () => ({ to: "#" }),
+  });
 </script>
 
 <template>

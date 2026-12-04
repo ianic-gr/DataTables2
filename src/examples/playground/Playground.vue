@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import type { ColumnDef } from "@ianicdev/datatables2";
-  import ExpandedVue from "@/components/examples/components/Expanded.vue";
-  import { useCellRendererFrameworks } from "@/composables/useCellRendererFrameworks";
   import moment from "moment";
   import { VChip } from "vuetify/components";
+  import ExpandedVue from "@/components/examples/components/Expanded.vue";
+  import { useCellRendererFrameworks } from "@/composables/useCellRendererFrameworks";
   import datetimeFormatter from "@/utils/datetimeFormatter";
 
   // First, define your data DTO type
@@ -121,7 +121,7 @@
     {
       title: "Random",
       key: "random",
-      value: () => Math.floor(Math.random() * 100000),
+      value: () => Math.floor(Math.random() * 100_000),
       advancedFilter: {
         key: "name",
       },
@@ -154,7 +154,7 @@
           const activeAlarms = new Set(
             value
               .filter((item: CarData["alarms"][number]) => item.active === 1)
-              .map((item: CarData["alarms"][number]) => item.alarm)
+              .map((item: CarData["alarms"][number]) => item.alarm),
           );
 
           for (const alarm of Array.isArray(filterValue) ? filterValue : [filterValue]) {
@@ -187,8 +187,8 @@
                 },
                 {
                   default: () => h("div", item.alarms[i].alarm),
-                }
-              )
+                },
+              ),
             );
           }
         }
@@ -373,10 +373,10 @@
   <DataTable
     id="test"
     ref="table"
-    :headers="headers"
-    :data="data"
-    :options="options"
-    :hard-filters="hardFilters"
     class="mb-4"
+    :data="data"
+    :hard-filters="hardFilters"
+    :headers="headers"
+    :options="options"
   />
 </template>

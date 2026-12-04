@@ -1,16 +1,16 @@
+import type { Header, TableState } from "@/types";
+import { flushPromises } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import { createPinia, setActivePinia } from "pinia";
-import { flushPromises } from "@vue/test-utils";
-import { useTableState } from "@/composables/useTableState";
-import { useDatastate } from "@/composables/useDataState";
-import { useUserState } from "@/composables/useUserState";
-import { useRefreshTable } from "@/composables/useRefreshTable";
-import { useColumns } from "@/composables/useColumns";
 import { useAdvancedFilters } from "@/composables/useAdvancedFilters";
 import { useCellRendererFrameworks } from "@/composables/useCellRendererFrameworks";
+import { useColumns } from "@/composables/useColumns";
+import { useDatastate } from "@/composables/useDataState";
+import { useRefreshTable } from "@/composables/useRefreshTable";
+import { useTableState } from "@/composables/useTableState";
+import { useUserState } from "@/composables/useUserState";
 import { useDatatablesStore } from "@/stores/DatatablesStore";
-import type { Header, TableState } from "@/types";
 import { makeTableProps, withSetup } from "../helpers";
 
 const headers: Header[] = [{ key: "a" }, { key: "b" }, { key: "c" }];
@@ -206,4 +206,3 @@ describe("plugin install", () => {
     expect(component).toHaveBeenCalledWith("DataTable", expect.anything());
   });
 });
-

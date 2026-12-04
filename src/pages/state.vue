@@ -1,22 +1,28 @@
 <script setup lang="ts">
-import PersistedState from "@/examples/state/PersistedState.vue";
-import persistedStateCode from "@/examples/state/PersistedState.vue?raw";
-import { storageSnippet } from "@/docs/snippets";
+  import { storageSnippet } from "@/docs/snippets";
+  import PersistedState from "@/examples/state/PersistedState.vue";
+  import persistedStateCode from "@/examples/state/PersistedState.vue?raw";
 
-const keys = [
-  ["`datatables-state`", "Array of per-table state objects, keyed by table `id`."],
-  ["`datatables-state-v`", "Schema version. A mismatch clears all saved state."],
-];
+  const keys = [
+    ["`datatables-state`", "Array of per-table state objects, keyed by table `id`."],
+    ["`datatables-state-v`", "Schema version. A mismatch clears all saved state."],
+  ];
 </script>
 
 <template>
   <DocsPage
-    title="State persistence"
     lead="Each table's search, advanced filters, hard filters, selected and ordered columns, page, page size and sorting are saved in `localStorage`."
+    title="State persistence"
   >
     <DocsPropsTable :headers="['localStorage key', 'Content']" :rows="keys" />
 
-    <DocsExample title="Watch the state being saved" table-id="docs-state" :component="PersistedState" :code="persistedStateCode" file-name="PersistedState.vue">
+    <DocsExample
+      :code="persistedStateCode"
+      :component="PersistedState"
+      file-name="PersistedState.vue"
+      table-id="docs-state"
+      title="Watch the state being saved"
+    >
       The debug panel is a good fit here: change the table, then compare <strong>Store state</strong> with
       <strong>localStorage</strong>. Reload the page and the table comes back the same. <strong>Reset saved state</strong> removes only
       this table's entry.
@@ -26,12 +32,15 @@ const keys = [
     <DocsCode :code="storageSnippet" label="localStorage" />
 
     <h2 id="reset">When saved state is dropped</h2>
+
     <ul>
       <li>
         <strong>When the table's <code>headers</code> change.</strong> The hash is <code>sha-256(JSON.stringify(headers))</code>, so changes that
         only touch functions (<code>value</code>, <code>cell</code>...) do <em>not</em> reset it.
       </li>
+
       <li><strong>When the schema version changes</strong> (<code>datatables-state-v</code>): every table is reset.</li>
+
       <li>
         <strong>When the user asks:</strong> More → Clear Table Data lets them reset search, advanced filters, hard filters and options.
       </li>

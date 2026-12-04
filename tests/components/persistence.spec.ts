@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import type { DataItem, Header, TableState } from "@/types";
+import { describe, expect, it } from "vitest";
 import { byText, cleanupDataTables, columnTitles, firstColumn, mountDataTable, waitUntil } from "../helpers";
 
 const headers: Header[] = [
@@ -146,10 +146,7 @@ describe("state persistence", () => {
     expect(firstColumn(tableB)).toEqual(["Audi", "BMW", "Fiat"]);
   });
 
-  // BUG: updateAdvancedFilter() sends on the global "advancedFilters" event bus, which the
-  // filter dialog of every mounted table listens to, so it filters every table on the page.
-  // Remove `.fails` once the event is scoped to the table it was called on.
-  it.fails("updateAdvancedFilter() only filters the table it was called on", async () => {
+  it("updateAdvancedFilter() only filters the table it was called on", async () => {
     const tableA = await mountDataTable({ id: "a", headers, data, options: noSelect });
     const tableB = await mountDataTable({ id: "b", headers, data, options: noSelect });
 

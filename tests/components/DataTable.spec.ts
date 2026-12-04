@@ -1,6 +1,6 @@
+import type { DataItem, Header } from "@/types";
 import { describe, expect, it } from "vitest";
 import { h } from "vue";
-import type { DataItem, Header } from "@/types";
 import { bodyRows, columnTitles, firstColumn, mountDataTable, waitUntil } from "../helpers";
 
 const headers: Header[] = [
@@ -62,10 +62,7 @@ describe("DataTable (client mode)", () => {
     expect(bodyRows(w)).toEqual([["-", "A4", "0"]]);
   });
 
-  // BUG: the README says null and undefined render as "-", but they render as an empty cell.
-  // The cell template checks `String(value).length`, and String(null) is "null".
-  // Remove `.fails` once Table.vue / TableVirtual.vue / TableServer.vue are fixed.
-  it.fails("shows a dash for null and undefined", async () => {
+  it("shows a dash for null and undefined", async () => {
     const w = await mountDataTable({ headers, data: [{ make: "Audi", model: null }], options: noSelect });
 
     expect(bodyRows(w)).toEqual([["Audi", "-", "-"]]);

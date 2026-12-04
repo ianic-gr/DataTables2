@@ -20,7 +20,9 @@ export function toDebugJson(value: unknown, space = 2): string {
       }
 
       if (val && typeof val === "object") {
-        if (seen.has(val)) return "[Circular]";
+        if (seen.has(val)) {
+          return "[Circular]";
+        }
         seen.add(val);
 
         // Vue components passed through options (markRaw)

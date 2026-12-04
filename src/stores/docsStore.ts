@@ -1,6 +1,6 @@
+import { useLocalStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { useLocalStorage } from "@vueuse/core";
 import { toDebugJson } from "@/docs/debugFormat";
 
 export type DocsLogSource = "state" | "event" | "api" | "log";

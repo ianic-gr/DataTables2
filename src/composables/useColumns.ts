@@ -1,5 +1,5 @@
-import { useI18n } from "vue-i18n";
 import type { MenuItem, PluginOptions } from "@/types";
+import { useI18n } from "vue-i18n";
 
 export function useColumns() {
   const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;

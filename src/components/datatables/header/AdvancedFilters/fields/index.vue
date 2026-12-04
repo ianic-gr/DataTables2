@@ -1,60 +1,60 @@
 <script setup lang="ts">
-import type { BuiltInFilterComponent, FilterQuery, PluginOptions, ResolvedTableProps } from "@/types";
-import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
-import { useTableState } from "@/composables/useTableState";
-import type { Component } from "vue";
-import { VTextField, VAutocomplete, VNumberInput } from "vuetify/components";
+  import type { BuiltInFilterComponent, FilterQuery, PluginOptions, ResolvedTableProps } from "@/types";
+  import type { Component } from "vue";
+  import { VAutocomplete, VNumberInput, VTextField } from "vuetify/components";
+  import { useTableState } from "@/composables/useTableState";
+  import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
 
-const table_props = inject<ResolvedTableProps>("table_props")!;
-const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
+  const table_props = inject<ResolvedTableProps>("table_props")!;
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
-const advancedFiltersData = defineModel<FilterQuery>({ default: () => ({}) });
-const emit = defineEmits(["closeDialog", "save"]);
+  const advancedFiltersData = defineModel<FilterQuery>({ default: () => ({}) });
+  const emit = defineEmits(["close-dialog", "save"]);
 
-const { tableState } = useTableState();
+  const { tableState } = useTableState();
 
-const defaultFilterComponents: Record<BuiltInFilterComponent, Component> = {
-  textfield: VTextField,
-  select: VAutocomplete,
-  number: VNumberInput,
-  datepicker: defineAsyncComponent(
-    () => import("@/components/datatables/header/AdvancedFilters/fields/components/Datepicker.vue"),
-  ),
-  comparison: defineAsyncComponent(
-    () => import("@/components/datatables/header/AdvancedFilters/fields/components/Comparison.vue"),
-  ),
-};
+  const defaultFilterComponents: Record<BuiltInFilterComponent, Component> = {
+    textfield: VTextField,
+    select: VAutocomplete,
+    number: VNumberInput,
+    datepicker: defineAsyncComponent(
+      () => import("@/components/datatables/header/AdvancedFilters/fields/components/Datepicker.vue"),
+    ),
+    comparison: defineAsyncComponent(
+      () => import("@/components/datatables/header/AdvancedFilters/fields/components/Comparison.vue"),
+    ),
+  };
 
-const advancedFilterHeaders = computed(() => {
-  return table_props.headers.filter((header) => {
-    const isColumnActive = tableState.value.options.columns?.selected?.includes(header.key);
-    return header.advancedFilter !== false && isColumnActive;
-  });
-});
-
-const getComponent = (comp?: BuiltInFilterComponent | Component): Component => {
-  if (!comp) return defaultFilterComponents["textfield"];
-  return typeof comp === "string" ? defaultFilterComponents[comp] : comp;
-};
-
-watch(
-  advancedFilterHeaders,
-  (v) => {
-    v.forEach((item) => {
-      const filterKey = getAdvancedFilter(item)?.key ?? item.key;
-
-      if (!Object.hasOwn(advancedFiltersData.value, filterKey)) {
-        advancedFiltersData.value[filterKey] = {
-          comparison: "=",
-          value: null,
-        };
-      }
+  const advancedFilterHeaders = computed(() => {
+    return table_props.headers.filter((header) => {
+      const isColumnActive = tableState.value.options.columns?.selected?.includes(header.key);
+      return header.advancedFilter !== false && isColumnActive;
     });
-  },
-  { immediate: true },
-);
+  });
 
-onMounted(async () => await table_props.options.advancedFilters?.onMounted?.());
+  const getComponent = (comp?: BuiltInFilterComponent | Component): Component => {
+    if (!comp) return defaultFilterComponents["textfield"];
+    return typeof comp === "string" ? defaultFilterComponents[comp] : comp;
+  };
+
+  watch(
+    advancedFilterHeaders,
+    (v) => {
+      for (const item of v) {
+        const filterKey = getAdvancedFilter(item)?.key ?? item.key;
+
+        if (!Object.hasOwn(advancedFiltersData.value, filterKey)) {
+          advancedFiltersData.value[filterKey] = {
+            comparison: "=",
+            value: null,
+          };
+        }
+      }
+    },
+    { immediate: true },
+  );
+
+  onMounted(async () => await table_props.options.advancedFilters?.onMounted?.());
 </script>
 
 <template>
@@ -64,7 +64,7 @@ onMounted(async () => await table_props.options.advancedFilters?.onMounted?.());
         {{ $t("$datatables.advancedFilters") }}
       </div>
 
-      <v-btn :icon="datatablesPluginOptions.header.icons.close" variant="text" @click="emit('closeDialog')" />
+      <v-btn :icon="datatablesPluginOptions.header.icons.close" variant="text" @click="emit('close-dialog')" />
     </v-card-title>
 
     <v-divider />
@@ -81,9 +81,9 @@ onMounted(async () => await table_props.options.advancedFilters?.onMounted?.());
           v-model="advancedFiltersData[getAdvancedFilter(header)?.key ?? header.key]!.value"
           v-model:comparison="advancedFiltersData[getAdvancedFilter(header)?.key ?? header.key]!.comparison"
           v-bind="getAdvancedFilter(header)?.options"
+          clearable
           :label="header.title"
           variant="underlined"
-          clearable
         />
       </div>
     </v-card-text>
@@ -91,9 +91,15 @@ onMounted(async () => await table_props.options.advancedFilters?.onMounted?.());
     <v-divider class="mt-2" />
 
     <v-card-actions class="my-2 d-flex justify-end">
-      <v-btn class="text-none" :text="$t('$datatables.cancel')" @click="emit('closeDialog')" />
+      <v-btn class="text-none" :text="$t('$datatables.cancel')" @click="emit('close-dialog')" />
 
-      <v-btn class="text-none" color="primary" :text="$t('$datatables.submit')" variant="flat" @click="emit('save')" />
+      <v-btn
+        class="text-none"
+        color="primary"
+        :text="$t('$datatables.submit')"
+        variant="flat"
+        @click="emit('save')"
+      />
     </v-card-actions>
   </v-card>
 </template>

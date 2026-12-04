@@ -1,7 +1,7 @@
-import type { Ref, ShallowRef } from "vue";
 import type { DataItem, Header } from "./columns";
 import type { FilterQuery, HardFilter, HardFilterQuery } from "./filters";
 import type { TableOptions } from "./options";
+import type { Ref, ShallowRef } from "vue";
 
 export interface SortItem {
   key: string;

@@ -1,32 +1,34 @@
 <script setup lang="ts">
-import { useClipboard } from "@vueuse/core";
+  import { useClipboard } from "@vueuse/core";
 
-interface Props {
-  code: string;
-  /** Label shown above the code, e.g. a file name or language. */
-  label?: string;
-  maxHeight?: string;
-}
-const props = withDefaults(defineProps<Props>(), {
-  label: "",
-  maxHeight: "600px",
-});
+  interface Props {
+    code: string;
+    /** Label shown above the code, e.g. a file name or language. */
+    label?: string;
+    maxHeight?: string;
+  }
+  const props = withDefaults(defineProps<Props>(), {
+    label: "",
+    maxHeight: "600px",
+  });
 
-const { copy, copied } = useClipboard({ legacy: true });
+  const { copy, copied } = useClipboard({ legacy: true });
 </script>
 
 <template>
   <div class="docs-code">
     <div class="docs-code__bar">
       <span class="docs-code__label">{{ label }}</span>
+
       <v-btn
         :icon="copied ? 'mdi-check' : 'mdi-content-copy'"
-        :title="copied ? 'Copied' : 'Copy'"
         size="x-small"
+        :title="copied ? 'Copied' : 'Copy'"
         variant="text"
         @click="copy(props.code)"
       />
     </div>
+
     <pre :style="{ maxHeight }"><code>{{ code.trim() }}</code></pre>
   </div>
 </template>

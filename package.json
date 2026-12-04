@@ -1,6 +1,6 @@
 {
   "name": "@ianicdev/datatables2",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "types": "./lib/index.d.ts",
   "publishConfig": {
@@ -89,6 +89,7 @@
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.16.0",
+    "eslint-config-vuetify": "^4.7.2",
     "eslint-plugin-vue": "^10.13.0",
     "jsdom": "^31.0.1",
     "sass": "^1.108.2",

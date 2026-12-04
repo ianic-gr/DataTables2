@@ -1,5 +1,5 @@
 export function escapeKeyString(key: string): string {
   // Replace every special character with '_'
   // The regex [^a-zA-Z0-9] matches any character that is not a letter or a digit
-  return key.replace(/[^a-zA-Z0-9]/g, "_");
+  return key.replace(/[^a-z0-9]/gi, "_");
 }

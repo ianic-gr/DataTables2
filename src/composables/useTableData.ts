@@ -1,9 +1,9 @@
-import { inject, shallowRef, computed, watch } from "vue";
-import compareValues from "@/utils/compareValues";
+import type { ActiveFilter, Comparison, DataItem, DateBounds, FilterQuery, HardFilterQuery, Header, ResolvedTableProps } from "@/types";
+import { computed, inject, shallowRef, watch } from "vue";
 import { useTableState } from "@/composables/useTableState";
+import compareValues from "@/utils/compareValues";
 import { deepEqual } from "@/utils/deepEqual";
 import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
-import type { ActiveFilter, Comparison, DataItem, DateBounds, FilterQuery, Header, HardFilterQuery, ResolvedTableProps } from "@/types";
 
 export function useTableData() {
   const { advancedFiltersState, hardFiltersState } = useTableState();
@@ -30,12 +30,15 @@ export function useTableData() {
     dateBounds: DateBounds | null,
   ) {
     switch (getAdvancedFilter(header)?.component) {
-      case "datepicker":
+      case "datepicker": {
         return filterDateRange(value, dateBounds!.start, dateBounds!.end);
-      case "comparison":
+      }
+      case "comparison": {
         return compareValues(Number(value), Number(filterValue), filterComparison);
-      default:
+      }
+      default: {
         return filterByValue(value, filterValue);
+      }
     }
   }
 
@@ -45,7 +48,9 @@ export function useTableData() {
   ): FilterQuery {
     const hardFilters: FilterQuery = {};
     for (const filter of Object.values(hard)) {
-      if (filter?.args) Object.assign(hardFilters, filter.args);
+      if (filter?.args) {
+        Object.assign(hardFilters, filter.args);
+      }
     }
     return { ...advanced, ...hardFilters };
   }
@@ -70,17 +75,23 @@ export function useTableData() {
 
   const filteredData = computed(() => {
     const items = tableData.value;
-    if (!items?.length) return [];
+    if (!items?.length) {
+      return [];
+    }
 
     const filters = mergeFilters(advancedFiltersState.value, hardFiltersState.value);
     const activeFilters: ActiveFilter[] = [];
 
     for (const [key, filter] of Object.entries(filters)) {
       const { value: filterValue, comparison: filterComparison = "=" } = filter;
-      if (!filterValue) continue;
+      if (!filterValue) {
+        continue;
+      }
 
       const header = headerMap.value.get(key);
-      if (!header) continue;
+      if (!header) {
+        continue;
+      }
 
       let dateBounds: DateBounds | null = null;
       const advancedFilter = getAdvancedFilter(header);
@@ -88,7 +99,7 @@ export function useTableData() {
         const values = Array.isArray(filterValue) ? filterValue : [filterValue];
         dateBounds = {
           start: new Date(values[0]).setHours(0, 0, 0, 0),
-          end: new Date(values[values.length - 1]).setHours(23, 59, 59, 999),
+          end: new Date(values.at(-1)).setHours(23, 59, 59, 999),
         };
       }
 
@@ -97,7 +108,9 @@ export function useTableData() {
       activeFilters.push({ key, filterValue, filterComparison, header, customFilterFn, dateBounds });
     }
 
-    if (!activeFilters.length) return items;
+    if (activeFilters.length === 0) {
+      return items;
+    }
 
     return items.filter((item) =>
       activeFilters.every(({ key, filterValue, filterComparison, header, customFilterFn, dateBounds }) => {

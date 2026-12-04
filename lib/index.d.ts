@@ -1,7 +1,7 @@
+import type { Component, Plugin } from "vue";
+import type { VDateInput, VNumberInput, VSelect, VTextField } from "vuetify/components";
 // lib/index.d.ts
 import type { DataTableHeader } from "vuetify/lib/types.mjs";
-import type { Component, Plugin } from "vue";
-import { VSelect, VTextField, VNumberInput, VDateInput } from "vuetify/components";
 
 declare const DataTables: Plugin;
 

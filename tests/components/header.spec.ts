@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import type { ApiGetParams, DataItem, HardFilter, Header } from "@/types";
 import { flushPromises } from "@vue/test-utils";
-import type { ApiGetParams, DataItem, Header, HardFilter } from "@/types";
+import { describe, expect, it, vi } from "vitest";
 import Blueprint from "@/components/datatables/Blueprint.vue";
 import { $, byText, click, firstColumn, mountDataTable, waitUntil } from "../helpers";
 
@@ -22,7 +22,9 @@ const noSelect = { showSelect: false };
 const SELECTED = ".v-chip.text-primary";
 
 async function typeInto(input: HTMLInputElement | null, value: string) {
-  if (!input) throw new Error("input not found");
+  if (!input) {
+    throw new Error("input not found");
+  }
   input.value = value;
   input.dispatchEvent(new Event("input"));
   await flushPromises();
