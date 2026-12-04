@@ -1,20 +1,26 @@
-export default function (
+export default function compareValues(
   a: number,
   b: number,
-  operator: ">" | "<" | ">=" | "<=" | "="
+  operator: ">" | "<" | ">=" | "<=" | "=",
 ): boolean {
   switch (operator) {
-    case ">":
+    case ">": {
       return a > b;
-    case "<":
+    }
+    case "<": {
       return a < b;
-    case ">=":
+    }
+    case ">=": {
       return a >= b;
-    case "<=":
+    }
+    case "<=": {
       return a <= b;
-    case "=":
+    }
+    case "=": {
       return a === b;
-    default:
+    }
+    default: {
       throw new Error(`Invalid operator: ${operator}`);
+    }
   }
 }

@@ -1,60 +1,65 @@
 <script setup lang="ts">
-import type { PluginOptions, ResolvedTableProps } from "@/types";
-import { useDatatablesStore } from "@/stores/DatatablesStore";
-import { useTableState } from "@/composables/useTableState";
-import { watchDebounced } from "@vueuse/core";
-import { useTemplateRef } from "vue";
+  import type { PluginOptions, ResolvedTableProps } from "@/types";
+  import { watchDebounced } from "@vueuse/core";
+  import { useTemplateRef } from "vue";
+  import { useTableState } from "@/composables/useTableState";
+  import { useDatatablesStore } from "@/stores/DatatablesStore";
 
-const table_props = inject<ResolvedTableProps>("table_props")!;
-const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
+  const table_props = inject<ResolvedTableProps>("table_props")!;
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
-const { setData } = useDatatablesStore();
-const { searchState } = useTableState();
+  const { setData } = useDatatablesStore();
+  const { searchState } = useTableState();
 
-const search = ref<string | null>(null);
-const menu = ref(false);
-const searchField = useTemplateRef("searchField"); // Add template ref for the text field
+  const search = ref<string | null>(null);
+  const menu = ref(false);
+  const searchField = useTemplateRef("searchField"); // Add template ref for the text field
 
-const searchActive = computed(() => {
-  return searchState.value;
-});
+  const searchActive = computed(() => {
+    return searchState.value;
+  });
 
-watchDebounced(
-  search,
-  (v) => {
-    setData({
-      table_id: table_props.id,
-      name: "search",
-      value: { query: v },
-    });
-  },
-  { debounce: 1000, maxWait: 5000 },
-);
+  watchDebounced(
+    search,
+    (v) => {
+      setData({
+        table_id: table_props.id,
+        name: "search",
+        value: { query: v },
+      });
+    },
+    { debounce: 1000, maxWait: 5000 },
+  );
 
-watch(menu, (isOpen) => {
-  if (isOpen) {
-    setTimeout(() => {
-      searchField.value?.focus();
-    }, 250);
-  }
-});
+  watch(menu, (isOpen) => {
+    if (isOpen) {
+      setTimeout(() => {
+        searchField.value?.focus();
+      }, 250);
+    }
+  });
 
-onMounted(() => {
-  search.value = searchState.value;
-});
+  onMounted(() => {
+    search.value = searchState.value;
+  });
+
+  // Follow search changes made outside the field, e.g. refetchData({ state: { search } })
+  watch(searchState, (value) => {
+    if (value !== search.value) search.value = value;
+  });
 </script>
 
 <template>
   <v-menu v-model="menu" :close-on-content-click="false" location="bottom center">
     <template #activator="{ props }">
       <v-btn
+        class="text-capitalize"
+        :color="searchActive ? 'primary' : 'dark'"
+        density="comfortable"
         :prepend-icon="datatablesPluginOptions.header.icons.search"
+        stacked
         :text="$t('$datatables.search')"
         variant="text"
-        density="comfortable"
-        :color="searchActive ? 'primary' : 'dark'"
-        stacked
-        class="text-capitalize"
         v-bind="props"
       />
     </template>
@@ -64,12 +69,12 @@ onMounted(() => {
         <v-text-field
           ref="searchField"
           v-model="search"
-          density="comfortable"
-          :label="$t('$datatables.search')"
-          variant="outlined"
           clearable
+          density="comfortable"
           hide-details
+          :label="$t('$datatables.search')"
           :prepend-inner-icon="datatablesPluginOptions.header.icons.search"
+          variant="outlined"
         />
       </v-card-text>
     </v-card>

@@ -1,7 +1,7 @@
-import print from "print-js";
-import { getValueByStringPath } from "@/utils/getValueByStringPath";
-import { escapeKeyString } from "@/utils/escapeKeyString";
 import type { DataItem, DownloadModalRef, ResolvedTableProps, TableRef } from "@/types";
+import print from "print-js";
+import { escapeKeyString } from "@/utils/escapeKeyString";
+import { getValueByStringPath } from "@/utils/getValueByStringPath";
 
 export function usePrint() {
   const table_props = inject<ResolvedTableProps>("table_props")!;
@@ -20,13 +20,13 @@ export function usePrint() {
 
     items.forEach((item: DataItem) => {
       const row: Record<string, unknown> = {};
-      tableHeaders.value.forEach((header) => {
+      for (const header of tableHeaders.value) {
         if (header.value) {
           row[escapeKeyString(header.key)] = header.value(item);
         } else {
           row[escapeKeyString(header.key)] = getValueByStringPath(item, header.key) ?? "";
         }
-      });
+      }
       rows.push(row); // Move this line outside the inner loop
     });
 

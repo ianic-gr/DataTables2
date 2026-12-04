@@ -6,10 +6,10 @@
  * It returns plain blocks, so pages render them with templates instead of v-html.
  */
 
-export type MarkdownBlock =
-  | { type: "heading"; level: number; text: string }
-  | { type: "paragraph"; text: string }
-  | { type: "list"; items: string[] };
+export type MarkdownBlock
+  = | { type: "heading"; level: number; text: string }
+    | { type: "paragraph"; text: string }
+    | { type: "list"; items: string[] };
 
 export function parseMarkdown(source: string): MarkdownBlock[] {
   const blocks: MarkdownBlock[] = [];
@@ -17,7 +17,7 @@ export function parseMarkdown(source: string): MarkdownBlock[] {
   let list: string[] | null = null;
 
   const flush = () => {
-    if (paragraph.length) {
+    if (paragraph.length > 0) {
       blocks.push({ type: "paragraph", text: paragraph.join(" ") });
       paragraph = [];
     }
@@ -29,14 +29,16 @@ export function parseMarkdown(source: string): MarkdownBlock[] {
 
   for (const rawLine of source.split("\n")) {
     const line = rawLine.trimEnd();
-    const heading = /^(#{1,6})\s+(.*)$/.exec(line);
-    const item = /^\s*[-*]\s+(.*)$/.exec(line);
+    const heading = /^(#{1,6})\s+(\S.*)$/.exec(line);
+    const item = /^\s*[-*]\s+(\S.*)$/.exec(line);
 
     if (heading) {
       flush();
       blocks.push({ type: "heading", level: heading[1]!.length, text: heading[2]! });
     } else if (item) {
-      if (paragraph.length) flush();
+      if (paragraph.length > 0) {
+        flush();
+      }
       (list ??= []).push(item[1]!);
     } else if (!line.trim()) {
       flush();
@@ -44,7 +46,9 @@ export function parseMarkdown(source: string): MarkdownBlock[] {
       // Continuation of the previous list item
       list[list.length - 1] += ` ${line.trim()}`;
     } else {
-      if (list) flush();
+      if (list) {
+        flush();
+      }
       paragraph.push(line.trim());
     }
   }
@@ -67,13 +71,15 @@ export function parseChangelog(source: string) {
   const releases: ChangelogRelease[] = [];
 
   for (const block of parseMarkdown(source)) {
-    if (block.type === "heading" && block.level === 1) continue;
+    if (block.type === "heading" && block.level === 1) {
+      continue;
+    }
 
     if (block.type === "heading" && block.level === 2) {
       const [version = block.text, date = ""] = block.text.split(/\s+-\s+/, 2);
       releases.push({ title: block.text, version, date, blocks: [] });
-    } else if (releases.length) {
-      releases[releases.length - 1]!.blocks.push(block);
+    } else if (releases.length > 0) {
+      releases.at(-1)!.blocks.push(block);
     } else {
       intro.push(block);
     }

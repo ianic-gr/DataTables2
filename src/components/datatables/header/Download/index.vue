@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { PluginOptions } from "@/types";
-import { useI18n } from "vue-i18n";
+  import type { PluginOptions } from "@/types";
+  import { useI18n } from "vue-i18n";
 
-const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
-const { t } = useI18n();
-const menu = ref(false);
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
+  const { t } = useI18n();
+  const menu = ref(false);
 </script>
 
 <template>
@@ -12,13 +12,13 @@ const menu = ref(false);
     <template #activator="{ props }">
       <v-btn
         id="header-download"
+        class="text-capitalize"
+        color="dark"
+        density="comfortable"
         :prepend-icon="datatablesPluginOptions.header.icons.download"
+        stacked
         :text="t('$datatables.download')"
         variant="text"
-        density="comfortable"
-        color="dark"
-        stacked
-        class="text-capitalize"
         v-bind="props"
       />
     </template>

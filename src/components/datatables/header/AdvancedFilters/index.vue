@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { useAdvancedFilters } from "@/composables/useAdvancedFilters";
-import { createReusableTemplate } from "@vueuse/core";
+  import { createReusableTemplate } from "@vueuse/core";
+  import { useAdvancedFilters } from "@/composables/useAdvancedFilters";
 
-const { advancedFiltersItems, advancedFiltersDialog, activeAdvancedFilters } = useAdvancedFilters();
-const [DefineTemplate, ReuseTemplate] = createReusableTemplate();
+  const { advancedFiltersItems, advancedFiltersDialog, activeAdvancedFilters } = useAdvancedFilters();
+  const [DefineTemplate, ReuseTemplate] = createReusableTemplate();
 
-interface Props {
-  responsiveHeader: boolean;
-}
-defineProps<Props>();
+  interface Props {
+    responsiveHeader: boolean;
+  }
+  defineProps<Props>();
 </script>
 
 <template>
@@ -17,10 +17,10 @@ defineProps<Props>();
       <v-btn
         v-for="(item, i) in advancedFiltersItems"
         :key="i"
-        icon
-        variant="text"
         :color="activeAdvancedFilters ? 'primary' : 'dark'"
         density="comfortable"
+        icon
+        variant="text"
         v-bind="item"
       >
         <v-icon :icon="item.prependIcon" />
@@ -30,6 +30,7 @@ defineProps<Props>();
     <v-badge v-if="activeAdvancedFilters" color="primary" :content="activeAdvancedFilters">
       <ReuseTemplate />
     </v-badge>
+
     <div v-else>
       <ReuseTemplate />
     </div>

@@ -1,6 +1,6 @@
-import { defineAsyncComponent, type App } from "vue";
 import type { PluginInstallOptions, PluginOptions } from "@/types";
 import defu from "defu";
+import { type App, defineAsyncComponent } from "vue";
 export { useCellRendererFrameworks } from "../composables/useCellRendererFrameworks";
 
 // Main DataTable Plugin

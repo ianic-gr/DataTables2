@@ -1,6 +1,6 @@
-import { ref } from "vue";
-import { defineStore } from "pinia";
 import type { HookFn } from "@/types";
+import { defineStore } from "pinia";
+import { ref } from "vue";
 
 export const useDatatablesHooksStore = defineStore("datatablesHooks", () => {
   const hooks = ref<Record<string, HookFn>>({});

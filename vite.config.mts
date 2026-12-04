@@ -1,20 +1,19 @@
+import { readFileSync } from "node:fs";
+import * as path from "node:path";
+import { fileURLToPath, URL } from "node:url";
+import Vue from "@vitejs/plugin-vue";
 // Plugins
 import AutoImport from "unplugin-auto-import/vite";
-import Components from "unplugin-vue-components/vite";
 import Fonts from "unplugin-fonts/vite";
-import Layouts from "vite-plugin-vue-layouts-next";
-import Vue from "@vitejs/plugin-vue";
-import VueRouter from "vue-router/vite";
-import { VueRouterAutoImports } from "vue-router/unplugin";
-import Vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
-import * as path from "path";
-
+import Components from "unplugin-vue-components/vite";
 // Utilities
 import { defineConfig } from "vite";
-import { fileURLToPath, URL } from "node:url";
-import { readFileSync } from "node:fs";
+import Layouts from "vite-plugin-vue-layouts-next";
+import Vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
+import { VueRouterAutoImports } from "vue-router/unplugin";
+import VueRouter from "vue-router/vite";
 
-const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
+const { version } = JSON.parse(readFileSync(new URL("package.json", import.meta.url), "utf8"));
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -65,14 +64,14 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ["vuetify", "vue-router"],
   },
-  define: { "process.env": {}, __APP_VERSION__: JSON.stringify(version) },
+  define: { "process.env": {}, "__APP_VERSION__": JSON.stringify(version) },
   resolve: {
     alias: [
-      { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+      { find: "@", replacement: fileURLToPath(new URL("src", import.meta.url)) },
       // Docs examples import the package by name, like a host app would.
       // Point those imports at the source instead of the built dist/.
-      { find: /^@ianicdev\/datatables2$/, replacement: fileURLToPath(new URL("./src/plugins/dataTables.ts", import.meta.url)) },
-      { find: /^@ianicdev\/datatables2\/locale$/, replacement: fileURLToPath(new URL("./lib/locale/index.js", import.meta.url)) },
+      { find: /^@ianicdev\/datatables2$/, replacement: fileURLToPath(new URL("src/plugins/dataTables.ts", import.meta.url)) },
+      { find: /^@ianicdev\/datatables2\/locale$/, replacement: fileURLToPath(new URL("lib/locale/index.js", import.meta.url)) },
     ],
     extensions: [".js", ".json", ".jsx", ".mjs", ".ts", ".tsx", ".vue"],
   },
@@ -86,15 +85,15 @@ export default defineConfig({
     },
     rollupOptions: {
       external: (id) =>
-        id === "vue" ||
-        id === "vuetify" ||
-        id.startsWith("vuetify/") ||
-        id === "pinia" ||
-        id === "vue-i18n" ||
-        id === "moment" ||
-        id === "@vueuse/core" ||
-        id === "defu" ||
-        id.startsWith("@vueuse/core/"),
+        id === "vue"
+        || id === "vuetify"
+        || id.startsWith("vuetify/")
+        || id === "pinia"
+        || id === "vue-i18n"
+        || id === "moment"
+        || id === "@vueuse/core"
+        || id === "defu"
+        || id.startsWith("@vueuse/core/"),
       output: {
         globals: { vue: "Vue", vuetify: "Vuetify", pinia: "Pinia" },
       },

@@ -516,11 +516,16 @@ const table = ref();
 | Method | Description |
 | ------ | ----------- |
 | `refreshTable(userOptions?)` | Remounts the table from its persisted state. |
-| `refetchData(userOptions?)` | **Server mode:** calls `api.get` again and keeps the current page, sort and search. |
-| `updateAdvancedFilter(key, value, comparison = "=")` | Sets an advanced filter in code and applies it. |
+| `refetchData(userOptions?)` | **Server mode:** calls `api.get` again and keeps the current page, sort and search. A forced `state` is sent in one request and becomes the table's new state; later calls without it keep the current state. |
+| `updateAdvancedFilter(key, value, comparison = "=")` | Sets an advanced filter in code and applies it, on this table only. |
 | `triggerHook(name, payload)` | Calls a registered [hook](#hooks). |
 
 `userOptions` lets you force state when refreshing:
+
+| Key       | Shape | Notes |
+| --------- | ----- | ----- |
+| `state`   | `{ page?, itemsPerPage?, sortBy?, search? }` | Keys you leave out keep their current value. |
+| `columns` | `{ selected?: string[], sorted?: string[] }` | Unknown keys are ignored. Without `sorted` the current order stays; columns missing from `sorted` go after the listed ones. |
 
 ```ts
 table.value.refetchData({

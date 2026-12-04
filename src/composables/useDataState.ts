@@ -1,6 +1,6 @@
-import { ref, watch, computed, nextTick } from "vue";
-import { useDatatablesStore } from "@/stores/DatatablesStore";
 import type { TableProps, TableState } from "@/types";
+import { computed, nextTick, ref, watch } from "vue";
+import { useDatatablesStore } from "@/stores/DatatablesStore";
 
 export function useDatastate(props: Pick<TableProps, "id" | "headers">) {
   const datatablesStore = useDatatablesStore();
@@ -14,7 +14,9 @@ export function useDatastate(props: Pick<TableProps, "id" | "headers">) {
   watch(
     tableDataState,
     async (data) => {
-      if (!data?.options.hash) return;
+      if (!data?.options.hash) {
+        return;
+      }
 
       await dataStateSave(data);
     },
@@ -24,7 +26,9 @@ export function useDatastate(props: Pick<TableProps, "id" | "headers">) {
   );
 
   const dataStateSave = async (data: TableState) => {
-    if (saving.value) return;
+    if (saving.value) {
+      return;
+    }
     saving.value = true;
 
     await nextTick();
@@ -32,10 +36,10 @@ export function useDatastate(props: Pick<TableProps, "id" | "headers">) {
     const storage = dataStateFetch();
     const currentTableStorageIndex = storage.findIndex((table) => table.id === props.id);
 
-    if (currentTableStorageIndex > -1) {
-      storage[currentTableStorageIndex] = data;
-    } else {
+    if (currentTableStorageIndex === -1) {
       storage.push(data);
+    } else {
+      storage[currentTableStorageIndex] = data;
     }
 
     localStorage.setItem("datatables-state", JSON.stringify(storage));
@@ -59,7 +63,7 @@ export function useDatastate(props: Pick<TableProps, "id" | "headers">) {
   const checkTableState = async () => {
     const storageVersion = localStorage.getItem("datatables-state-v");
 
-    if (parseInt(storageVersion ?? "") !== version) {
+    if (Number.parseInt(storageVersion ?? "") !== version) {
       localStorage.removeItem("datatables-state");
       localStorage.setItem("datatables-state-v", String(version));
     }

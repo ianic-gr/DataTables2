@@ -1,9 +1,9 @@
-import { inject, computed } from "vue";
-import * as XLSX from "xlsx";
-import { saveAs } from "file-saver";
-import { getValueByStringPath } from "@/utils/getValueByStringPath";
-import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
 import type { DataItem, DownloadModalRef, Header, ResolvedTableProps, TableRef } from "@/types";
+import { saveAs } from "file-saver";
+import { computed, inject } from "vue";
+import * as XLSX from "xlsx";
+import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
+import { getValueByStringPath } from "@/utils/getValueByStringPath";
 
 export function useExportExcel() {
   const table_props = inject<ResolvedTableProps>("table_props")!;
@@ -40,7 +40,9 @@ export function useExportExcel() {
   // Coerce raw value into a real Date/Number so SheetJS sets the correct
   // cell type before the excelCellFormat (.z) is applied
   function coerceForFormat(value: unknown, format: string) {
-    if (value === null || value === undefined || value === "") return value;
+    if (value === null || value === undefined || value === "") {
+      return value;
+    }
 
     // crude heuristic: format strings containing y/m/d/h are date-like
     const isDateFormat = /[ymdh]/i.test(format) && !/[#0]/.test(format);
@@ -50,21 +52,25 @@ export function useExportExcel() {
       return isNaN(d.getTime()) ? value : d;
     }
 
-    const n = typeof value === "number" ? value : parseFloat(String(value));
+    const n = typeof value === "number" ? value : Number.parseFloat(String(value));
     return isNaN(n) ? value : n;
   }
 
   function applyCellFormats(worksheet: XLSX.WorkSheet, headers: Header[], rowCount: number) {
-    headers.forEach((header, colIndex) => {
-      if (!header.excelCellFormat) return;
+    for (const [colIndex, header] of headers.entries()) {
+      if (!header.excelCellFormat) {
+        continue;
+      }
 
       for (let r = 1; r <= rowCount; r++) {
         const cellRef = XLSX.utils.encode_cell({ r, c: colIndex });
         const cell = worksheet[cellRef];
-        if (!cell || cell.v === undefined || cell.v === null || cell.v === "") continue;
+        if (!cell || cell.v === undefined || cell.v === null || cell.v === "") {
+          continue;
+        }
         cell.z = header.excelCellFormat;
       }
-    });
+    }
   }
 
   const exportExcel = async () => {
@@ -109,8 +115,8 @@ export function useExportExcel() {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
       saveAs(blob, `${table_props.id}_${getCurrentFormattedDate()}.xlsx`);
-    } catch (err) {
-      console.error("Error exporting Excel file:", err);
+    } catch (error) {
+      console.error("Error exporting Excel file:", error);
     } finally {
       downloadModal.value = false;
     }
