@@ -4,6 +4,21 @@ All notable changes to `@ianicdev/datatables2`. Releases are grouped by minor ve
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.0.1 - 2026-12-04
+
+### Fixed
+
+- `null` and `undefined` cell values now render as `-`, as documented. They used to render as an empty cell.
+- `updateAdvancedFilter()` now only filters the table it was called on. It used to filter every table on the page.
+- `refetchData({ state })` now calls `api.get` once with the forced state, and that state stays on screen. It used to call the api twice more, ending on the default page size and without the forced search.
+- `refetchData()` without `state` no longer forces the state from an earlier call again (this also affects the header's Refresh button).
+- `userOptions.columns` (`selected`, `sorted`) is now applied by `refreshTable()` and `refetchData()`. It used to be ignored.
+- The header search field now shows a search set in code.
+
+### Added
+
+- Test suite (Vitest): `npm test` and `npm run test:watch`.
+
 ## 1.0.0 - 2026-12-04
 
 First stable release. No breaking changes from 0.16.0.

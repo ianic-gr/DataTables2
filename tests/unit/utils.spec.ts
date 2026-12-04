@@ -1,16 +1,17 @@
-import { describe, expect, it, vi, afterEach } from "vitest";
+import type { Header } from "@/types";
 import { mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";
+import { applyUserColumns } from "@/utils/applyUserColumns";
+import { CellRender } from "@/utils/cellRender";
 import compareValues from "@/utils/compareValues";
-import { deepEqual } from "@/utils/deepEqual";
+import datetimeFormatter from "@/utils/datetimeFormatter";
 import deepClone from "@/utils/deepClone";
+import { deepEqual } from "@/utils/deepEqual";
 import { escapeKeyString } from "@/utils/escapeKeyString";
-import { getValueByStringPath } from "@/utils/getValueByStringPath";
 import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
 import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
-import datetimeFormatter from "@/utils/datetimeFormatter";
-import { CellRender } from "@/utils/cellRender";
-import type { Header } from "@/types";
+import { getValueByStringPath } from "@/utils/getValueByStringPath";
 
 describe("compareValues", () => {
   it.each([
@@ -38,7 +39,7 @@ describe("deepEqual", () => {
     expect(deepEqual(1, 1)).toBe(true);
     expect(deepEqual("a", "a")).toBe(true);
     expect(deepEqual(1, "1")).toBe(false);
-    expect(deepEqual(NaN, NaN)).toBe(false);
+    expect(deepEqual(Number.NaN, Number.NaN)).toBe(false);
   });
 
   it("treats null and undefined as different from everything but themselves", () => {
@@ -176,9 +177,31 @@ describe("CellRender", () => {
   });
 
   it("renders a component with the merged props", () => {
-    const Child = { props: ["label"], render(this: { label: string }) { return h("em", this.label); } };
+    const Child = { props: ["label"], render(this: { label: string }) {
+      return h("em", this.label);
+    } };
     const wrapper = mount(CellRender, { props: { render: Child, params: { label: "cell" } } });
 
     expect(wrapper.html()).toBe("<em>cell</em>");
+  });
+});
+
+describe("applyUserColumns", () => {
+  const keys = ["a", "b", "c"];
+  const current = { selected: ["a", "b"], sorted: ["c", "b", "a"] };
+
+  it("replaces selected and sorted, dropping unknown keys", () => {
+    expect(applyUserColumns(current, { selected: ["c", "x"], sorted: ["a", "x", "b", "c"] }, keys)).toEqual({
+      selected: ["c"],
+      sorted: ["a", "b", "c"],
+    });
+  });
+
+  it("keeps the current order when only selected is given", () => {
+    expect(applyUserColumns(current, { selected: ["a"] }, keys)).toEqual({ selected: ["a"], sorted: ["c", "b", "a"] });
+  });
+
+  it("puts unlisted columns after a partial sorted list", () => {
+    expect(applyUserColumns(current, { sorted: ["a"] }, keys)).toEqual({ selected: ["a", "b"], sorted: ["a", "c", "b"] });
   });
 });

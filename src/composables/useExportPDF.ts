@@ -1,10 +1,10 @@
-import { inject, computed } from "vue";
+import type { DataItem, DownloadModalRef, ResolvedTableProps, TableRef } from "@/types";
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
-import { getValueByStringPath } from "@/utils/getValueByStringPath";
+import { computed, inject } from "vue";
 import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
+import { getValueByStringPath } from "@/utils/getValueByStringPath";
 import "../assets/fonts/roboto-normal";
-import type { DataItem, DownloadModalRef, ResolvedTableProps, TableRef } from "@/types";
 
 const BRAND_BLUE: [number, number, number] = [41, 128, 186]; // 0.16, 0.5, 0.73 * 255
 const ROW_GRAY: [number, number, number] = [245, 245, 245]; // 0.96 * 255

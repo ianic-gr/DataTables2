@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useDownload } from "@/composables/useDownload";
+  import { useDownload } from "@/composables/useDownload";
 
-const { downloadItems } = useDownload();
+  const { downloadItems } = useDownload();
 </script>
 
 <template>
@@ -10,9 +10,15 @@ const { downloadItems } = useDownload();
     class="options-list d-flex flex-column ga-1 pa-1"
     density="compact"
     rounded="lg"
-    variant="text"
     slim
+    variant="text"
   >
-    <v-list-item v-for="(item, i) in downloadItems" v-bind="item" :key="i" rounded="lg" link />
+    <v-list-item
+      v-for="(item, i) in downloadItems"
+      v-bind="item"
+      :key="i"
+      link
+      rounded="lg"
+    />
   </v-list>
 </template>

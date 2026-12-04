@@ -1,31 +1,31 @@
 <script setup lang="ts">
-import type { Header, PluginOptions, ResolvedTableProps, TableOptions } from "@/types";
-import defu from "defu";
-import { useTableState } from "@/composables/useTableState";
-import { useTableData } from "@/composables/useTableData";
-import { CellRender } from "@/utils/cellRender";
+  import type { Header, PluginOptions, ResolvedTableProps, TableOptions } from "@/types";
+  import defu from "defu";
+  import { useTableData } from "@/composables/useTableData";
+  import { useTableState } from "@/composables/useTableState";
+  import { CellRender } from "@/utils/cellRender";
 
-const table_props = inject<ResolvedTableProps>("table_props")!;
-const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
+  const table_props = inject<ResolvedTableProps>("table_props")!;
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
 
-const model = defineModel<string[]>({ default: () => [] });
+  const model = defineModel<string[]>({ default: () => [] });
 
-const { tableState, searchState, headersState, saveTableOptions } = useTableState();
-const { filteredData } = useTableData();
+  const { tableState, searchState, headersState, saveTableOptions } = useTableState();
+  const { filteredData } = useTableData();
 
-const datatable = useTemplateRef("datatable");
+  const datatable = useTemplateRef("datatable");
 
-const tableOptions = computed<TableOptions>(() => defu(table_props.options, datatablesPluginOptions.options));
+  const tableOptions = computed<TableOptions>(() => defu(table_props.options, datatablesPluginOptions.options));
 
-const getSlotItem = (header: Header) => {
-  return !header?.lock ? `item.${header.key}` : null;
-};
+  const getSlotItem = (header: Header) => {
+    return header?.lock ? null : `item.${header.key}`;
+  };
 
-const getItemsForPrint = async () => {
-  return filteredData.value;
-};
+  const getItemsForPrint = () => {
+    return filteredData.value;
+  };
 
-defineExpose({ getItemsForPrint });
+  defineExpose({ getItemsForPrint });
 </script>
 
 <template>
@@ -43,14 +43,15 @@ defineExpose({ getItemsForPrint });
       <v-skeleton-loader type="table-row@20" />
     </template>
 
-    <template v-for="(header, i) in headersState" #[getSlotItem(header)]="{ item, internalItem, value, column }" :key="i">
+    <template v-for="(header, i) in headersState" :key="i" #[getSlotItem(header)]="{ item, internalItem, value, column }">
       <CellRender
         v-if="column?.cell"
-        :render="column.cell({ item, internalItem, value, column })"
         :params="{ item, internalItem, value, column }"
+        :render="column.cell({ item, internalItem, value, column })"
       />
+
       <template v-else>
-        {{ String(value).length || String(value) === "0" ? value : "-" }}
+        {{ value === null || value === undefined || value === "" ? "-" : value }}
       </template>
     </template>
 
@@ -68,6 +69,7 @@ defineExpose({ getItemsForPrint });
 
     <template #bottom>
       <v-divider />
+
       <div class="v-data-table-footer">
         <div class="v-data-table-footer__info" style="min-height: 61.5px">
           <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap">
@@ -93,27 +95,27 @@ defineExpose({ getItemsForPrint });
 </template>
 
 <style scoped>
-.dt-footer__stat {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 1;
-  white-space: nowrap;
-}
+  .dt-footer__stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+  }
 
-.dt-footer__stat-value {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: rgba(var(--v-theme-on-surface), 0.87);
-  letter-spacing: -0.02em;
-}
+  .dt-footer__stat-value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: rgba(var(--v-theme-on-surface), 0.87);
+    letter-spacing: -0.02em;
+  }
 
-.dt-footer__stat-label {
-  font-weight: 400;
-  color: rgba(var(--v-theme-on-surface), 0.45);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
+  .dt-footer__stat-label {
+    font-weight: 400;
+    color: rgba(var(--v-theme-on-surface), 0.45);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
 </style>

@@ -6,13 +6,19 @@
  */
 export function deepEqual(a: unknown, b: unknown): boolean {
   // Same reference or primitive equality
-  if (a === b) return true;
+  if (a === b) {
+    return true;
+  }
 
   // Handle null and undefined
-  if (a == null || b == null) return false;
+  if (a == null || b == null) {
+    return false;
+  }
 
   // Different types
-  if (typeof a !== typeof b) return false;
+  if (typeof a !== typeof b) {
+    return false;
+  }
 
   // Handle Date objects
   if (a instanceof Date && b instanceof Date) {
@@ -26,10 +32,14 @@ export function deepEqual(a: unknown, b: unknown): boolean {
 
   // Handle Arrays
   if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length !== b.length) return false;
+    if (a.length !== b.length) {
+      return false;
+    }
 
     for (let i = 0; i < a.length; i++) {
-      if (!deepEqual(a[i], b[i])) return false;
+      if (!deepEqual(a[i], b[i])) {
+        return false;
+      }
     }
 
     return true;
@@ -40,15 +50,21 @@ export function deepEqual(a: unknown, b: unknown): boolean {
     const keysA = Object.keys(a as object);
     const keysB = Object.keys(b as object);
 
-    if (keysA.length !== keysB.length) return false;
+    if (keysA.length !== keysB.length) {
+      return false;
+    }
 
     for (const key of keysA) {
-      if (!keysB.includes(key)) return false;
+      if (!keysB.includes(key)) {
+        return false;
+      }
 
       const valueA = (a as Record<string, unknown>)[key];
       const valueB = (b as Record<string, unknown>)[key];
 
-      if (!deepEqual(valueA, valueB)) return false;
+      if (!deepEqual(valueA, valueB)) {
+        return false;
+      }
     }
 
     return true;

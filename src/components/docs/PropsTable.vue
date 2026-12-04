@@ -1,12 +1,12 @@
 <script setup lang="ts">
-/**
- * API reference table. Cells are strings; wrap code in backticks.
- */
-interface Props {
-  headers: string[];
-  rows: string[][];
-}
-defineProps<Props>();
+  /**
+   * API reference table. Cells are strings; wrap code in backticks.
+   */
+  interface Props {
+    headers: string[];
+    rows: string[][];
+  }
+  defineProps<Props>();
 </script>
 
 <template>
@@ -16,6 +16,7 @@ defineProps<Props>();
         <th v-for="header in headers" :key="header" class="font-weight-bold">{{ header }}</th>
       </tr>
     </thead>
+
     <tbody>
       <tr v-for="(row, i) in rows" :key="i">
         <td v-for="(cell, j) in row" :key="j" :class="{ 'text-no-wrap': j === 0 }">

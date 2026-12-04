@@ -1,6 +1,6 @@
+import type { DataItem, Header } from "@/types";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, markRaw } from "vue";
-import type { DataItem, Header } from "@/types";
 import { useCellRendererFrameworks } from "@/composables/useCellRendererFrameworks";
 import {
   $,
@@ -217,7 +217,7 @@ describe("table options", () => {
   it("supports v-model row selection (showSelect is on by default)", async () => {
     // DataTable passes v-model straight through to the Vuetify table
     const onUpdate = vi.fn();
-    const w = await mountDataTable({ headers, data, modelValue: [], "onUpdate:modelValue": onUpdate });
+    const w = await mountDataTable({ headers, data, "modelValue": [], "onUpdate:modelValue": onUpdate });
 
     await click(w.find('tbody tr input[type="checkbox"]').element);
 
@@ -356,4 +356,3 @@ describe("internationalisation", () => {
     await waitUntil(() => expect($(".dt-footer__stat-label")?.textContent?.trim()).toBe(pt.virtual.total));
   });
 });
-

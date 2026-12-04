@@ -1,6 +1,6 @@
+import type { Comparison } from "./filters";
 import type { Component, VNodeChild } from "vue";
 import type { DataTableHeader } from "vuetify/lib/types.mjs";
-import type { Comparison } from "./filters";
 
 /** A row of table data. Rows are user-supplied, so their shape is open. */
 export type DataItem = Record<string, any>;

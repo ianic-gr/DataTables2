@@ -1,16 +1,16 @@
-import { describe, expect, it } from "vitest";
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
 import { toDebugJson } from "@/docs/debugFormat";
 import { parseChangelog, parseMarkdown } from "@/docs/markdown";
 import { docsNav } from "@/docs/nav";
 import {
-  STATE_KEY,
-  VERSION_KEY,
   readAllTableStates,
   readTableState,
   removeAllTableStates,
   removeTableState,
+  STATE_KEY,
+  VERSION_KEY,
 } from "@/docs/tableStorage";
 
 describe("toDebugJson", () => {

@@ -1,58 +1,70 @@
 <script setup lang="ts">
-import QuickStart from "@/examples/intro/QuickStart.vue";
-import quickStartCode from "@/examples/intro/QuickStart.vue?raw";
-import carsCode from "@/examples/data/cars.ts?raw";
-import { docsNav } from "@/docs/nav";
-import {
-  installSnippet,
-  setupSnippet,
-  nuxtInstallSnippet,
-  nuxtConfigSnippet,
-  nuxtI18nSnippet,
-  nuxtVuetifySnippet,
-  nuxtPluginSnippet,
-  nuxtUsageSnippet,
-  nuxtDedupeSnippet,
-} from "@/docs/snippets";
+  import { docsNav } from "@/docs/nav";
+  import {
+    installSnippet,
+    nuxtConfigSnippet,
+    nuxtDedupeSnippet,
+    nuxtI18nSnippet,
+    nuxtInstallSnippet,
+    nuxtPluginSnippet,
+    nuxtUsageSnippet,
+    nuxtVuetifySnippet,
+    setupSnippet,
+  } from "@/docs/snippets";
+  import carsCode from "@/examples/data/cars.ts?raw";
+  import QuickStart from "@/examples/intro/QuickStart.vue";
+  import quickStartCode from "@/examples/intro/QuickStart.vue?raw";
 
-const features = [
-  ["mdi-magnify", "Search", "Debounced global search box."],
-  ["mdi-filter-variant", "Advanced filters", "Per-column fields: text, select, number, comparison, date range or your own component."],
-  ["mdi-filter-check-outline", "Hard filters", "Preset filter chips that can be toggled."],
-  ["mdi-view-column-outline", "Column manager", "Show, hide and drag-reorder columns."],
-  ["mdi-tray-arrow-down", "Export & print", "Excel, CSV, PDF and print."],
-  ["mdi-palette-outline", "Custom cells", "VNodes, components and ready-made renderers."],
-  ["mdi-content-save-outline", "Persisted state", "Search, filters, columns, sorting and paging per table."],
-  ["mdi-translate", "i18n", "English, Greek, German and Portuguese included."],
-];
+  const features = [
+    ["mdi-magnify", "Search", "Debounced global search box."],
+    ["mdi-filter-variant", "Advanced filters", "Per-column fields: text, select, number, comparison, date range or your own component."],
+    ["mdi-filter-check-outline", "Hard filters", "Preset filter chips that can be toggled."],
+    ["mdi-view-column-outline", "Column manager", "Show, hide and drag-reorder columns."],
+    ["mdi-tray-arrow-down", "Export & print", "Excel, CSV, PDF and print."],
+    ["mdi-palette-outline", "Custom cells", "VNodes, components and ready-made renderers."],
+    ["mdi-content-save-outline", "Persisted state", "Search, filters, columns, sorting and paging per table."],
+    ["mdi-translate", "i18n", "English, Greek, German and Portuguese included."],
+  ];
 
-const requirements = [
-  ["`vue`", "^3.5", "Framework"],
-  ["`vuetify`", "^4", "All UI (uses `VDateInput` and `VNumberInput` too)"],
-  ["`pinia`", "^4", "Per-table state store"],
-  ["`vue-i18n`", "^11", "All labels go through `$t(\"$datatables.*\")`"],
-  ["`moment`", "^2", "Date filter formatting"],
-  ["`@vueuse/core`", "^15", "Composables"],
-];
+  const requirements = [
+    ["`vue`", "^3.5", "Framework"],
+    ["`vuetify`", "^4", "All UI (uses `VDateInput` and `VNumberInput` too)"],
+    ["`pinia`", "^4", "Per-table state store"],
+    ["`vue-i18n`", "^11", "All labels go through `$t(\"$datatables.*\")`"],
+    ["`moment`", "^2", "Date filter formatting"],
+    ["`@vueuse/core`", "^15", "Composables"],
+  ];
 
-const pages = docsNav.flatMap((group) => group.items).filter((item) => item.to !== "/");
+  const pages = docsNav.flatMap((group) => group.items).filter((item) => item.to !== "/");
 </script>
 
 <template>
   <DocsPage
-    title="Datatables 2"
     lead="A Vue 3 + Vuetify plugin that wraps `v-data-table`, `v-data-table-server` and `v-data-table-virtual` in one `<DataTable>` component, and adds search, filters, column management, export and persisted state."
+    title="Datatables 2"
   >
     <v-row class="mb-4" density="compact">
-      <v-col v-for="[icon, title, text] in features" :key="title" cols="12" sm="6" lg="3">
-        <v-card class="h-100" border flat rounded="lg">
+      <v-col
+        v-for="[icon, title, text] in features"
+        :key="title"
+        cols="12"
+        lg="3"
+        sm="6"
+      >
+        <v-card border class="h-100" flat rounded="lg">
           <v-card-item :prepend-icon="icon" :title="title" />
           <v-card-text class="text-body-2">{{ text }}</v-card-text>
         </v-card>
       </v-col>
     </v-row>
 
-    <v-alert class="mb-6" color="deep-purple" icon="mdi-bug-outline" variant="tonal" title="How to use these pages">
+    <v-alert
+      class="mb-6"
+      color="deep-purple"
+      icon="mdi-bug-outline"
+      title="How to use these pages"
+      variant="tonal"
+    >
       Every example below is the real component running. Use <strong>Code</strong> to see its source,
       <strong>Debug</strong> to open its log, store state and localStorage entry, and <strong>Remount</strong> to start it
       again from its saved state. The <strong>Debug</strong> switch in the top bar opens every debug panel, the
@@ -69,11 +81,13 @@ const pages = docsNav.flatMap((group) => group.items).filter((item) => item.to !
     <h2 id="setup">Setup in a host app</h2>
     <p>This registers a global, lazily loaded <code>&lt;DataTable&gt;</code> component.</p>
     <DocsCode :code="setupSnippet" label="main.ts" />
+
     <v-alert class="mt-4" density="compact" type="info" variant="tonal">
       Already using vue-i18n? Merge the <code>$datatables</code> block into your existing messages. Don't create a second i18n instance.
     </v-alert>
 
     <h2 id="nuxt">Nuxt integration</h2>
+
     <p>
       The same packages, wired through Nuxt modules and plugins. The table keeps its state in <code>localStorage</code> and only
       renders after it mounts in the browser, so register the plugin <strong>client-side</strong> and put tables inside
@@ -88,18 +102,22 @@ const pages = docsNav.flatMap((group) => group.items).filter((item) => item.to !
     <DocsCode :code="nuxtConfigSnippet" label="nuxt.config.ts" />
 
     <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">3. Add the table translations</h3>
+
     <p>
       Use the i18n instance <code>@nuxtjs/i18n</code> creates; don't create a second one. Merge <code>$datatables</code> into your own
       messages if you already have some.
     </p>
+
     <DocsCode :code="nuxtI18nSnippet" label="i18n/i18n.config.ts" />
 
     <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">4. Register Vuetify and the table</h3>
+
     <p>
       Skip the Vuetify plugin if you already use one (or <code>vuetify-nuxt-module</code>). Plugins whose file name ends in
       <code>.client</code> only run in the browser.
     </p>
-    <DocsCode :code="nuxtVuetifySnippet" label="plugins/vuetify.ts" class="mb-4" />
+
+    <DocsCode class="mb-4" :code="nuxtVuetifySnippet" label="plugins/vuetify.ts" />
     <DocsCode :code="nuxtPluginSnippet" label="plugins/datatables.client.ts" />
 
     <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">5. Use it in a page</h3>
@@ -115,13 +133,14 @@ const pages = docsNav.flatMap((group) => group.items).filter((item) => item.to !
     <DocsCode :code="nuxtDedupeSnippet" label="nuxt.config.ts" />
 
     <h2 id="quick-start">Quick start</h2>
+
     <DocsExample
-      title="Quick start"
-      table-id="docs-quick-start"
-      :component="QuickStart"
       :code="quickStartCode"
+      :component="QuickStart"
       file-name="QuickStart.vue"
       :files="[{ label: 'data/cars.ts', code: carsCode }]"
+      table-id="docs-quick-start"
+      title="Quick start"
     >
       <p>
         <code>id</code> is <strong>required</strong> and must be <strong>unique and stable</strong>: it is the key for persisted state
@@ -130,9 +149,22 @@ const pages = docsNav.flatMap((group) => group.items).filter((item) => item.to !
     </DocsExample>
 
     <h2 id="pages">All pages</h2>
+
     <v-row density="compact">
-      <v-col v-for="page in pages" :key="page.to" cols="12" sm="6" md="4">
-        <v-card :to="page.to" :prepend-icon="page.icon" :title="page.title" variant="tonal" rounded="lg" />
+      <v-col
+        v-for="page in pages"
+        :key="page.to"
+        cols="12"
+        md="4"
+        sm="6"
+      >
+        <v-card
+          :prepend-icon="page.icon"
+          rounded="lg"
+          :title="page.title"
+          :to="page.to"
+          variant="tonal"
+        />
       </v-col>
     </v-row>
   </DocsPage>

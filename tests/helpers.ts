@@ -1,15 +1,15 @@
-import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
-import { createPinia, setActivePinia, type Pinia } from "pinia";
-import { createI18n } from "vue-i18n";
-import { defineComponent, reactive } from "vue";
-import { vi } from "vitest";
-import { createVuetify } from "vuetify";
-import { createMemoryHistory, createRouter } from "vue-router";
-import { de, el, en, pt } from "../lib/locale/index.js";
-import dataTables from "@/plugins/dataTables";
-import DataTable from "@/components/datatables/index.vue";
-import { useDatatablesStore } from "@/stores/DatatablesStore";
 import type { ResolvedTableProps, TableProps } from "@/types";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
+import { createPinia, type Pinia, setActivePinia } from "pinia";
+import { vi } from "vitest";
+import { defineComponent, reactive } from "vue";
+import { createI18n } from "vue-i18n";
+import { createMemoryHistory, createRouter } from "vue-router";
+import { createVuetify } from "vuetify";
+import DataTable from "@/components/datatables/index.vue";
+import dataTables from "@/plugins/dataTables";
+import { useDatatablesStore } from "@/stores/DatatablesStore";
+import { de, el, en, pt } from "../lib/locale/index.js";
 
 export const createTestI18n = () =>
   createI18n({
@@ -93,7 +93,9 @@ const mounted: VueWrapper[] = [];
 
 /** Unmounts every table mounted with `mountDataTable` and empties the document. */
 export function cleanupDataTables() {
-  while (mounted.length) mounted.pop()!.unmount();
+  while (mounted.length > 0) {
+    mounted.pop()!.unmount();
+  }
   document.body.innerHTML = "";
 }
 
@@ -135,7 +137,9 @@ export async function waitUntil(check: () => unknown, timeout = 3000) {
   await vi.waitFor(
     async () => {
       await flushPromises();
-      if (check() === false) throw new Error("condition not met");
+      if (check() === false) {
+        throw new Error("condition not met");
+      }
     },
     { timeout, interval: 20 },
   );
@@ -166,7 +170,9 @@ export function byText(text: string, selector = "button, .v-list-item, .v-chip, 
 }
 
 export async function click(node: Element | null | undefined) {
-  if (!node) throw new Error("click: element not found");
+  if (!node) {
+    throw new Error("click: element not found");
+  }
   (node as HTMLElement).click();
   await flushPromises();
 }
@@ -176,8 +182,10 @@ export async function resizeTo(target: Element, width: number) {
   type Stub = { callback: ResizeObserverCallback; targets: Set<Element> };
   const observers = (globalThis as unknown as { __resizeObservers: Set<Stub> }).__resizeObservers;
 
-  for (const observer of [...observers]) {
-    if (!observer.targets.has(target)) continue;
+  for (const observer of observers) {
+    if (!observer.targets.has(target)) {
+      continue;
+    }
     const entry = { target, contentRect: { width, height: 500 } } as unknown as ResizeObserverEntry;
     observer.callback([entry], observer as unknown as ResizeObserver);
   }

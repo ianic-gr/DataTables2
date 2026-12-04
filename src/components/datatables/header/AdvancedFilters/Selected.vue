@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { FilterEntry, FilterQuery, ResolvedTableProps, SelectItem } from "@/types";
-import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
+  import type { FilterEntry, FilterQuery, ResolvedTableProps, SelectItem } from "@/types";
   import { useTableState } from "@/composables/useTableState";
+  import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
 
   const { advancedFiltersState } = useTableState();
 
@@ -21,10 +21,8 @@ import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
 
     const returnTags = tags
       .filter((_, i) => {
-        if (advancedFilter?.component === "datepicker") {
-          if (i !== 0 && i !== tags.length - 1) {
-            return false;
-          }
+        if (advancedFilter?.component === "datepicker" && i !== 0 && i !== tags.length - 1) {
+          return false;
         }
 
         return true;
@@ -34,7 +32,7 @@ import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
         let tagItem = tag;
         let foundFilter: SelectItem | undefined;
 
-        if (advancedFilterItems.length) {
+        if (advancedFilterItems.length > 0) {
           foundFilter = advancedFilterItems.find((v) => v.value === tag);
 
           if (foundFilter) {
@@ -68,10 +66,10 @@ import { getAdvancedFilter } from "@/utils/getAdvancedFilter";
         v-for="(tag, key) in advancedFiltersState"
         :key="key"
         class="my-0"
-        :text="chipName(tag, key)"
         closable
-        :value="tag"
         density="comfortable"
+        :text="chipName(tag, key)"
+        :value="tag"
         @click:close="removeFilter(key)"
       />
     </v-chip-group>

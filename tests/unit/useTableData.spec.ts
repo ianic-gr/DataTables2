@@ -1,13 +1,13 @@
+import type { DataItem, FilterQuery, HardFilterQuery, Header } from "@/types";
 import { describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { useTableData } from "@/composables/useTableData";
-import type { DataItem, FilterQuery, HardFilterQuery, Header } from "@/types";
 import { makeTableProps, withSetup } from "../helpers";
 
 const cars: DataItem[] = [
-  { id: 1, make: "Audi", model: "A4", year: 2018, price: 30000, sold: "2024-01-10T10:00:00", owner: { name: "Anna" } },
-  { id: 2, make: "BMW", model: "X5", year: 2020, price: 55000, sold: "2024-02-15T12:00:00", owner: { name: "Bob" } },
-  { id: 3, make: "Audi", model: "Q7", year: 2022, price: 70000, sold: "2024-03-20T08:00:00", owner: { name: "Carl" } },
+  { id: 1, make: "Audi", model: "A4", year: 2018, price: 30_000, sold: "2024-01-10T10:00:00", owner: { name: "Anna" } },
+  { id: 2, make: "BMW", model: "X5", year: 2020, price: 55_000, sold: "2024-02-15T12:00:00", owner: { name: "Bob" } },
+  { id: 3, make: "Audi", model: "Q7", year: 2022, price: 70_000, sold: "2024-03-20T08:00:00", owner: { name: "Carl" } },
   { id: 4, make: "Fiat", model: "Panda", year: 2015, price: 9000, sold: "2024-03-21T23:30:00", owner: { name: "Dora" } },
 ];
 
@@ -119,7 +119,7 @@ describe("useTableData", () => {
   it("applies the args of active hard filters", () => {
     const { result } = setup({
       hard: {
-        cheap: { text: "Cheap", args: { price: { value: 40000, comparison: "<" } } },
+        cheap: { text: "Cheap", args: { price: { value: 40_000, comparison: "<" } } },
         off: null,
       },
     });

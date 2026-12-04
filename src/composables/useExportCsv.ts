@@ -1,8 +1,8 @@
-import { inject, computed } from "vue";
-import { mkConfig, generateCsv, download } from "export-to-csv";
-import { getValueByStringPath } from "@/utils/getValueByStringPath";
-import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
 import type { DataItem, DownloadModalRef, ResolvedTableProps, TableRef } from "@/types";
+import { download, generateCsv, mkConfig } from "export-to-csv";
+import { computed, inject } from "vue";
+import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
+import { getValueByStringPath } from "@/utils/getValueByStringPath";
 
 export function useExportCsv() {
   const table_props = inject<ResolvedTableProps>("table_props")!;
@@ -14,7 +14,9 @@ export function useExportCsv() {
   });
 
   const sanitizeExportValue = (val: unknown): string | number | boolean => {
-    if (val === null || val === undefined) return "";
+    if (val === null || val === undefined) {
+      return "";
+    }
     if (typeof val === "object") {
       return Array.isArray(val) ? val.join(", ") : JSON.stringify(val);
     }
@@ -29,11 +31,11 @@ export function useExportCsv() {
 
     items.forEach((item: DataItem) => {
       const row: Record<string, string | number | boolean> = {};
-      tableHeaders.value.forEach((header) => {
+      for (const header of tableHeaders.value) {
         const raw = header.value ? header.value(item) : getValueByStringPath(item, header.key);
 
         row[header.key] = sanitizeExportValue(raw);
-      });
+      }
       rows.push(row);
     });
 

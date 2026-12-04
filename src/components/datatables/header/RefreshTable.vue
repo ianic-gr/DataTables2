@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useRefreshTable } from "@/composables/useRefreshTable";
+  import { useRefreshTable } from "@/composables/useRefreshTable";
 
-const { refreshTableItems } = useRefreshTable();
+  const { refreshTableItems } = useRefreshTable();
 </script>
 
 <template>
@@ -10,11 +10,11 @@ const { refreshTableItems } = useRefreshTable();
     id="header-refreshTable"
     v-bind="item"
     :key="i"
+    class="text-capitalize"
+    color="dark"
+    density="comfortable"
+    stacked
     :text="item.title"
     variant="text"
-    density="comfortable"
-    color="dark"
-    stacked
-    class="text-capitalize"
   />
 </template>

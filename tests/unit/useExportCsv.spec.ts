@@ -1,7 +1,7 @@
+import type { Header } from "@/types";
 import { describe, expect, it, vi } from "vitest";
 import { ref, shallowRef } from "vue";
 import { useExportCsv } from "@/composables/useExportCsv";
-import type { Header } from "@/types";
 import { makeTableProps, withSetup } from "../helpers";
 
 const { generateCsv, download } = vi.hoisted(() => {
@@ -59,8 +59,8 @@ describe("useExportCsv", () => {
 
     const rows = (generateCsv.mock.results[0]!.value as ReturnType<typeof vi.fn>).mock.calls[0]![0];
     expect(rows).toEqual([
-      { make: "Audi", "owner.name": "Anna", tags: "a, b", meta: '{"x":1}', full: "Audi A4" },
-      { make: "BMW", "owner.name": "", tags: "", meta: "", full: "BMW X5" },
+      { "make": "Audi", "owner.name": "Anna", "tags": "a, b", "meta": '{"x":1}', "full": "Audi A4" },
+      { "make": "BMW", "owner.name": "", "tags": "", "meta": "", "full": "BMW X5" },
     ]);
 
     expect((download.mock.results[0]!.value as ReturnType<typeof vi.fn>)).toHaveBeenCalledWith("csv-output");

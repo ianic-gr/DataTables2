@@ -1,5 +1,5 @@
-import type { Ref } from "vue";
 import type { TablePageOptions } from "./table";
+import type { Ref } from "vue";
 
 export interface UserColumns {
   selected?: string[];

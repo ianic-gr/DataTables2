@@ -7,7 +7,7 @@
  */
 
 import { inject } from "vue";
-import { useDocsStore, type DocsLogSource } from "@/stores/docsStore";
+import { type DocsLogSource, useDocsStore } from "@/stores/docsStore";
 
 export const DOCS_TABLE_ID = Symbol("docsTableId");
 

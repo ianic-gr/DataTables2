@@ -1,78 +1,78 @@
 <script setup lang="ts">
-import type { BusEmits, PluginOptions, ResolvedTableProps, TableSection } from "@/types";
-import { useI18n } from "vue-i18n";
-import { useDatatablesStore } from "@/stores/DatatablesStore";
+  import type { BusEmits, PluginOptions, ResolvedTableProps, TableSection } from "@/types";
+  import { useI18n } from "vue-i18n";
+  import { useDatatablesStore } from "@/stores/DatatablesStore";
 
-const dialog = defineModel<boolean>("dialog", { default: false });
+  const dialog = defineModel<boolean>("dialog", { default: false });
 
-const table_props = inject<ResolvedTableProps>("table_props")!;
-const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
-const busEmits = inject<BusEmits>("busEmits")!;
+  const table_props = inject<ResolvedTableProps>("table_props")!;
+  const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
+  const busEmits = inject<BusEmits>("busEmits")!;
 
-const { setData } = useDatatablesStore();
-const { t } = useI18n();
+  const { setData } = useDatatablesStore();
+  const { t } = useI18n();
 
-const selected = ref<TableSection[]>(["advancedFilters", "search"]);
+  const selected = ref<TableSection[]>(["advancedFilters", "search"]);
 
-const clearOptions: { label: string; value: TableSection }[] = [
-  {
-    label: t("$datatables.search"),
-    value: "search",
-  },
-  {
-    label: t("$datatables.advancedFilters"),
-    value: "advancedFilters",
-  },
-  {
-    label: "Hard Filters",
-    value: "hardFilters",
-  },
-  {
-    label: t("$datatables.options"),
-    value: "options",
-  },
-];
+  const clearOptions: { label: string; value: TableSection }[] = [
+    {
+      label: t("$datatables.search"),
+      value: "search",
+    },
+    {
+      label: t("$datatables.advancedFilters"),
+      value: "advancedFilters",
+    },
+    {
+      label: "Hard Filters",
+      value: "hardFilters",
+    },
+    {
+      label: t("$datatables.options"),
+      value: "options",
+    },
+  ];
 
-const submit = () => {
-  if (selected.value.includes("search")) {
-    setData({
-      table_id: table_props.id,
-      name: "search",
-      value: { query: "" },
-    });
-  }
+  const submit = () => {
+    if (selected.value.includes("search")) {
+      setData({
+        table_id: table_props.id,
+        name: "search",
+        value: { query: "" },
+      });
+    }
 
-  if (selected.value.includes("advancedFilters")) {
-    setData({
-      table_id: table_props.id,
-      name: "advancedFilters",
-      value: { query: {} },
-    });
-  }
+    if (selected.value.includes("advancedFilters")) {
+      setData({
+        table_id: table_props.id,
+        name: "advancedFilters",
+        value: { query: {} },
+      });
+    }
 
-  if (selected.value.includes("hardFilters")) {
-    setData({
-      table_id: table_props.id,
-      name: "hardFilters",
-      value: { query: {} },
-    });
-  }
+    if (selected.value.includes("hardFilters")) {
+      setData({
+        table_id: table_props.id,
+        name: "hardFilters",
+        value: { query: {} },
+      });
+    }
 
-  if (selected.value.includes("options")) {
-    setData({
-      table_id: table_props.id,
-      name: "options",
-      value: { state: {}, columns: { selected: [], sorted: [] } },
-    });
-  }
+    if (selected.value.includes("options")) {
+      setData({
+        table_id: table_props.id,
+        name: "options",
+        value: { state: {}, columns: { selected: [], sorted: [] } },
+      });
+    }
 
-  dialog.value = false;
-  busEmits("refreshTable");
-};
+    dialog.value = false;
+    busEmits("refreshTable");
+  };
 </script>
 
 <template>
-  <v-dialog v-model="dialog" max-width="500" eager :retain-focus="false">
+  <v-dialog v-model="dialog" eager max-width="500" :retain-focus="false">
     <template #default="{ isActive }">
       <v-card rounded="lg">
         <v-card-title class="d-flex justify-space-between align-center">
@@ -97,11 +97,19 @@ const submit = () => {
             hide-details
           />
         </v-card-text>
+
         <v-divider class="mt-2" />
 
         <v-card-actions class="my-2 d-flex justify-end">
           <v-btn class="text-none" :text="$t('$datatables.cancel')" @click="isActive.value = false" />
-          <v-btn class="text-none" color="error" :text="$t('$datatables.clearData.button')" variant="flat" @click="submit" />
+
+          <v-btn
+            class="text-none"
+            color="error"
+            :text="$t('$datatables.clearData.button')"
+            variant="flat"
+            @click="submit"
+          />
         </v-card-actions>
       </v-card>
     </template>

@@ -1,6 +1,6 @@
 // src/i18n.ts
 import { createI18n } from "vue-i18n";
-import { el as elMessages, en as enMessages, de as deMessages, pt as ptMessages } from "../lib/locale";
+import { de as deMessages, el as elMessages, en as enMessages, pt as ptMessages } from "../lib/locale";
 
 const messages = {
   el: {

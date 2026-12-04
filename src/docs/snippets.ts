@@ -5,7 +5,7 @@
  * <script> blocks cannot contain literal "<script>" / "<template>" strings.
  */
 
-export const installSnippet = `npm install @ianicdev/datatables2`;
+export const installSnippet = "npm install @ianicdev/datatables2";
 
 export const setupSnippet = `// main.ts
 import { createApp } from "vue";

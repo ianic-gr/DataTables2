@@ -1,8 +1,8 @@
-import { useI18n } from "vue-i18n";
-import { useExportExcel } from "@/composables/useExportExcel";
-import { useExportCsv } from "@/composables/useExportCsv";
-import { useExportPDF } from "@/composables/useExportPDF";
 import type { MenuItem, PluginOptions, ResolvedTableProps } from "@/types";
+import { useI18n } from "vue-i18n";
+import { useExportCsv } from "@/composables/useExportCsv";
+import { useExportExcel } from "@/composables/useExportExcel";
+import { useExportPDF } from "@/composables/useExportPDF";
 
 export function useDownload() {
   const datatablesPluginOptions = inject<PluginOptions>("datatablesPluginOptions")!;
