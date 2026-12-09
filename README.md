@@ -261,7 +261,7 @@ Holds the selected rows (`showSelect` is on by default). It is passed through to
 | `key`             | `string`                                     | Row property. Dot paths such as `"address.city"` are supported. |
 | `value`           | `(item: T) => any`                           | Computes the displayed value. **Also used for print, CSV and PDF export.** |
 | `cell`            | `({ value, item, internalItem, column }) => VNode \| Component \| string` | Custom cell rendering. See [Cell renderers](#cell-renderers). |
-| `hidden`          | `boolean`                                    | Column starts hidden; users can turn it on in the Columns dialog. |
+| `hidden`          | `boolean`                                    | Column starts hidden; users can turn it on in the Columns dialog. Hidden columns are not printed or exported. |
 | `printable`       | `boolean`                                    | `false` leaves the column out of print, Excel, CSV and PDF (use this for action columns). |
 | `excelCellFormat` | `string`                                     | Excel number format for the column, e.g. `"dd/mm/yyyy hh:mm:ss"` or `"#,##0.00"`. Excel then uses the **raw** value, not `value()`. |
 | `advancedFilter`  | `AdvancedFilterConfig \| false`              | Filter config. `false` removes the column from the filter dialog. Leave it out to get a text field. |
@@ -582,7 +582,8 @@ Under **More** (and the Download button on wide tables):
 | CSV    | `<id>_<YYYY-MM-DD>.csv`  | Uses `value()`. Arrays are joined with `, ` and objects are JSON-encoded. |
 | PDF    | `<id>_<YYYY-MM-DD>.pdf`  | **One page per row**, laid out as label/value pairs |
 
-- Exports use **all filtered rows**, not just the current page, and leave out columns with `printable: false`.
+- Exports use **all filtered rows**, not just the current page.
+- Exports use **only the columns the user has enabled**, in the order set in the Columns dialog. Columns with `printable: false` are always left out.
 - In server mode they call `api.get` with `itemsPerPage: -1`.
 
 ---

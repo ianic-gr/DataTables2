@@ -4,6 +4,12 @@ All notable changes to `@ianicdev/datatables2`. Releases are grouped by minor ve
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.0.2 - 2026-12-09
+
+### Changed
+
+- Print, Excel, CSV and PDF now use only the columns the user has enabled, in the order set in the Columns dialog. They used to include every column, hidden ones too, in the declared order. Columns with `printable: false` are still always left out.
+
 ## 1.0.1 - 2026-12-04
 
 ### Fixed

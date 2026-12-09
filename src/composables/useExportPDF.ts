@@ -1,7 +1,8 @@
 import type { DataItem, DownloadModalRef, ResolvedTableProps, TableRef } from "@/types";
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
-import { computed, inject } from "vue";
+import { inject } from "vue";
+import { useExportHeaders } from "@/composables/useExportHeaders";
 import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
 import { getValueByStringPath } from "@/utils/getValueByStringPath";
 import "../assets/fonts/roboto-normal";
@@ -14,9 +15,7 @@ export function useExportPDF() {
   const tableRef = inject<TableRef>("tableRef")!;
   const downloadModal = inject<DownloadModalRef>("downloadModal")!;
 
-  const tableHeaders = computed(() => {
-    return table_props.headers.filter((header) => header.printable !== false);
-  });
+  const tableHeaders = useExportHeaders();
 
   const exportPDF = async () => {
     downloadModal.value = true;

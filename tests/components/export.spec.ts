@@ -1,6 +1,6 @@
 import type { DataItem, Header } from "@/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { $, byText, click, mountDataTable, openMoreMenu, waitUntil } from "../helpers";
+import { $, byText, click, columnTitles, mountDataTable, openMoreMenu, waitUntil } from "../helpers";
 
 const mocks = vi.hoisted(() => ({
   csvRows: vi.fn(),
@@ -85,6 +85,20 @@ describe("export from the header", () => {
       { make: "Audi", model: "M1" },
       { make: "BMW", model: "M2" },
     ]);
+  });
+
+  it("leaves out columns the user turned off", async () => {
+    const w = await mountDataTable({ headers, data: data.slice(0, 2) });
+    await w.vm.refetchData({ columns: { selected: ["model"] } });
+    await waitUntil(() => expect(columnTitles(w)).toEqual(["Model"]));
+
+    const rows = await exportCsvFromMenu();
+    expect(rows).toEqual([{ model: "M1" }, { model: "M2" }]);
+
+    await openMoreMenu();
+    await click(byText("Print", ".v-list-item"));
+    await waitUntil(() => expect(mocks.print).toHaveBeenCalled());
+    expect(mocks.print.mock.calls[0]![0].printable).toEqual([{ model: "M1" }, { model: "M2" }]);
   });
 
   it("shows the preparing-download dialog while exporting", async () => {

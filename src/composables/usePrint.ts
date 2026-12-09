@@ -1,16 +1,14 @@
-import type { DataItem, DownloadModalRef, ResolvedTableProps, TableRef } from "@/types";
+import type { DataItem, DownloadModalRef, TableRef } from "@/types";
 import print from "print-js";
+import { useExportHeaders } from "@/composables/useExportHeaders";
 import { escapeKeyString } from "@/utils/escapeKeyString";
 import { getValueByStringPath } from "@/utils/getValueByStringPath";
 
 export function usePrint() {
-  const table_props = inject<ResolvedTableProps>("table_props")!;
   const tableRef = inject<TableRef>("tableRef")!;
   const downloadModal = inject<DownloadModalRef>("downloadModal")!;
 
-  const tableHeaders = computed(() => {
-    return table_props.headers.filter((header) => header.printable !== false);
-  });
+  const tableHeaders = useExportHeaders();
 
   const printTable = async () => {
     downloadModal.value = true;
