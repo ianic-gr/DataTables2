@@ -1,9 +1,10 @@
-import type { DataItem, Header, TableOptions } from "@/types";
+import type { DataItem, Header, TableOptions, UserColumns } from "@/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref, shallowRef } from "vue";
 import * as XLSX from "xlsx";
 import { useDownload } from "@/composables/useDownload";
 import { useExportExcel } from "@/composables/useExportExcel";
+import { useExportHeaders } from "@/composables/useExportHeaders";
 import { useExportPDF } from "@/composables/useExportPDF";
 import { usePrint } from "@/composables/usePrint";
 import { makeTableProps, withSetup } from "../helpers";
@@ -54,14 +55,20 @@ const items: DataItem[] = [
   { make: "BMW", model: "X5", owner: null, price: null, sold: "not a date", actions: "x" },
 ];
 
-function setup<T>(composable: () => T, { rows = items, options = {} as TableOptions } = {}) {
+function setup<T>(
+  composable: () => T,
+  { rows = items, options = {} as TableOptions, columns = undefined as UserColumns | undefined, tableHeaders = headers } = {},
+) {
   const downloadModal = ref(false);
   const getItemsForPrint = vi.fn(async () => rows);
   const tableRef = shallowRef({ getItemsForPrint });
   const ctx = withSetup(composable, {
-    tableProps: makeTableProps({ id: "cars", headers, options }),
+    tableProps: makeTableProps({ id: "cars", headers: tableHeaders, options }),
     provide: { tableRef, downloadModal },
   });
+  if (columns) {
+    ctx.store.setData({ table_id: "cars", name: "options", value: { columns } });
+  }
   return { ...ctx, downloadModal, getItemsForPrint };
 }
 
@@ -214,5 +221,70 @@ describe("useDownload", () => {
 
     await result.downloadItems.value[2]!.onClick!();
     expect(mocks.pdf.save).toHaveBeenCalled();
+  });
+});
+
+describe("useExportHeaders", () => {
+  it("uses the enabled columns in the user's order and leaves out printable: false", () => {
+    const { result } = setup(() => useExportHeaders(), {
+      columns: { selected: ["make", "sold", "actions", "full"], sorted: ["sold", "actions", "make", "owner.name", "full", "price"] },
+    });
+
+    expect(result.value.map((h) => h.key)).toEqual(["sold", "make", "full"]);
+  });
+
+  it("falls back to the non-hidden headers before the column state is set up", () => {
+    const { result } = setup(() => useExportHeaders(), {
+      tableHeaders: [{ key: "id", hidden: true }, { key: "make" }, { key: "actions", printable: false }, { key: "model" }],
+    });
+
+    expect(result.value.map((h) => h.key)).toEqual(["make", "model"]);
+  });
+
+  it("follows column changes made after setup", () => {
+    const { result, store } = setup(() => useExportHeaders(), { columns: { selected: ["make"], sorted: ["make", "full"] } });
+    expect(result.value.map((h) => h.key)).toEqual(["make"]);
+
+    store.setData({ table_id: "cars", name: "options", value: { columns: { selected: ["make", "full"], sorted: ["full", "make"] } } });
+    expect(result.value.map((h) => h.key)).toEqual(["full", "make"]);
+  });
+});
+
+describe("exports follow the user's column selection", () => {
+  // Owner and Price are switched off, Full name is moved to the front
+  const columns: UserColumns = {
+    selected: ["make", "full", "sold", "actions"],
+    sorted: ["full", "make", "owner.name", "price", "sold", "actions"],
+  };
+
+  it("Excel", async () => {
+    const { result } = setup(() => useExportExcel(), { columns });
+    await result.exportExcel();
+    const sheet = mocks.appendSheet.mock.calls[0]![1] as XLSX.WorkSheet;
+    const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: true });
+
+    expect(rows[0]).toEqual(["Full name", "Make", "Sold"]);
+    expect(rows[1]!.slice(0, 2)).toEqual(["Audi A4", "Audi"]);
+    expect(sheet.C2.z).toBe("dd/mm/yyyy");
+  });
+
+  it("PDF", async () => {
+    const { result } = setup(() => useExportPDF(), { columns });
+    await result.exportPDF();
+
+    expect(mocks.autoTable.mock.calls[0]![1].body).toEqual([
+      ["Full name", "Audi A4"],
+      ["Make", "Audi"],
+      ["Sold", "2024-01-10T00:00:00Z"],
+    ]);
+  });
+
+  it("print", async () => {
+    const { result } = setup(() => usePrint(), { columns });
+    await result.printTable();
+
+    const [{ printable, properties }] = mocks.print.mock.calls[0]!;
+    expect(properties.map((p: { field: string }) => p.field)).toEqual(["full", "make", "sold"]);
+    expect(printable[0]).toEqual({ full: "Audi A4", make: "Audi", sold: "2024-01-10T00:00:00Z" });
   });
 });

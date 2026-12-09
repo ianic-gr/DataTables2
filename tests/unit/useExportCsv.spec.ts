@@ -66,4 +66,30 @@ describe("useExportCsv", () => {
     expect((download.mock.results[0]!.value as ReturnType<typeof vi.fn>)).toHaveBeenCalledWith("csv-output");
     expect(downloadModal.value).toBe(false);
   });
+
+  it("exports only the columns the user enabled, in their order", async () => {
+    generateCsv.mockClear();
+    const headers: Header[] = [
+      { key: "make", title: "Make" },
+      { key: "model", title: "Model" },
+      { key: "year", title: "Year" },
+    ];
+    const tableRef = shallowRef({ getItemsForPrint: vi.fn(async () => [{ make: "Audi", model: "A4", year: 2020 }]) });
+
+    const { result, store } = withSetup(() => useExportCsv(), {
+      tableProps: makeTableProps({ id: "cars", headers }),
+      provide: { tableRef, downloadModal: ref(false) },
+    });
+    store.setData({ table_id: "cars", name: "options", value: { columns: { selected: ["make", "year"], sorted: ["year", "model", "make"] } } });
+
+    await result.exportCsv();
+
+    const config = (generateCsv.mock.calls[0] as unknown as [Record<string, unknown>])[0];
+    expect(config.columnHeaders).toEqual([
+      { key: "year", displayLabel: "Year" },
+      { key: "make", displayLabel: "Make" },
+    ]);
+    const rows = (generateCsv.mock.results[0]!.value as ReturnType<typeof vi.fn>).mock.calls[0]![0];
+    expect(rows).toEqual([{ year: 2020, make: "Audi" }]);
+  });
 });

@@ -1,7 +1,8 @@
 import type { DataItem, DownloadModalRef, Header, ResolvedTableProps, TableRef } from "@/types";
 import { saveAs } from "file-saver";
-import { computed, inject } from "vue";
+import { inject } from "vue";
 import * as XLSX from "xlsx";
+import { useExportHeaders } from "@/composables/useExportHeaders";
 import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
 import { getValueByStringPath } from "@/utils/getValueByStringPath";
 
@@ -10,9 +11,7 @@ export function useExportExcel() {
   const tableRef = inject<TableRef>("tableRef")!;
   const downloadModal = inject<DownloadModalRef>("downloadModal")!;
 
-  const tableHeaders = computed(() => {
-    return table_props.headers.filter((header) => header.printable !== false);
-  });
+  const tableHeaders = useExportHeaders();
 
   // Function to estimate column width based on content length
   function estimateColumnWidths(headers: Header[], dataRows: unknown[][], minWidth = 15): XLSX.ColInfo[] {

@@ -16,7 +16,8 @@
 
     <ul>
       <li>Exports use <strong>all filtered rows</strong>, not only the current page.</li>
-      <li>Columns with <code>printable: false</code> are left out.</li>
+      <li>Only the columns the user has enabled are printed and exported, in the order set in the Columns dialog.</li>
+      <li>Columns with <code>printable: false</code> are always left out.</li>
       <li>In server mode, exports call <code>api.get</code> with <code>itemsPerPage: -1</code>.</li>
     </ul>
 
