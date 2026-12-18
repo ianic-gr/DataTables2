@@ -25,7 +25,7 @@
       Toggle the chips in the header or with the buttons. Open <strong>Debug → Hooks</strong> to see the registered hooks.
     </DocsExample>
 
-    <h2 id="modes">Client vs. server</h2>
+    <DocsHeading id="modes">Client vs. server</DocsHeading>
 
     <ul>
       <li>
@@ -39,9 +39,9 @@
       </li>
     </ul>
 
-    <v-alert class="mt-4" density="compact" type="warning" variant="tonal">
+    <DocsAlert type="warning">
       Give every hard filter a <code>value</code>: index-based ids break saved selections when you reorder the array. Hooks are
       global, so with several hard-filter tables on one page the most recently mounted one owns <code>hardFilters:*</code>.
-    </v-alert>
+    </DocsAlert>
   </DocsPage>
 </template>

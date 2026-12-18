@@ -29,7 +29,7 @@
   <DocsPage lead="The props you pass choose which Vuetify table is rendered." title="Table modes">
     <DocsPropsTable :headers="['Mode', 'Trigger', 'Renders', 'Filtering / paging done by']" :rows="modes" />
 
-    <h2 id="client">Client</h2>
+    <DocsHeading id="client">Client</DocsHeading>
 
     <DocsExample
       :code="clientModeCode"
@@ -42,7 +42,7 @@
       <code>data</code> are picked up.
     </DocsExample>
 
-    <h2 id="virtual">Virtual</h2>
+    <DocsHeading id="virtual">Virtual</DocsHeading>
 
     <DocsExample
       :code="virtualModeCode"
@@ -55,7 +55,7 @@
       <strong>Selected / Filtered / Total</strong> counts. Set a <code>height</code> in <code>options</code>.
     </DocsExample>
 
-    <h2 id="server">Server</h2>
+    <DocsHeading id="server">Server</DocsHeading>
 
     <DocsExample
       :code="serverModeCode"
@@ -69,7 +69,7 @@
       filters change, and shows a <strong>Refresh</strong> button. Open <strong>Debug</strong> to see every request and response.
     </DocsExample>
 
-    <h3 class="text-h6 mb-2">The <code>api</code> object</h3>
+    <DocsHeading id="api-object" :level="3">The <code>api</code> object</DocsHeading>
     <DocsCode class="mb-4" :code="apiSnippet" label="api.ts" />
     <p><code>api.get</code> is called with:</p>
     <DocsPropsTable :headers="['Argument', 'Description']" :rows="apiArgs" />

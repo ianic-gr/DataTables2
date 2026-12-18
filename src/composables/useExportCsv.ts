@@ -1,6 +1,7 @@
 import type { DataItem, DownloadModalRef, ResolvedTableProps, TableRef } from "@/types";
 import { download, generateCsv, mkConfig } from "export-to-csv";
-import { computed, inject } from "vue";
+import { inject } from "vue";
+import { useExportHeaders } from "@/composables/useExportHeaders";
 import { getCurrentFormattedDate } from "@/utils/getCurrentFormattedDate";
 import { getValueByStringPath } from "@/utils/getValueByStringPath";
 
@@ -9,9 +10,7 @@ export function useExportCsv() {
   const tableRef = inject<TableRef>("tableRef")!;
   const downloadModal = inject<DownloadModalRef>("downloadModal")!;
 
-  const tableHeaders = computed(() => {
-    return table_props.headers.filter((header) => header.printable !== false);
-  });
+  const tableHeaders = useExportHeaders();
 
   const sanitizeExportValue = (val: unknown): string | number | boolean => {
     if (val === null || val === undefined) {

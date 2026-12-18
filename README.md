@@ -1,64 +1,79 @@
-# @ianicdev/datatables2
+# DataTables2
 
-A Vue 3 + Vuetify plugin that wraps `v-data-table`, `v-data-table-server` and `v-data-table-virtual` in one `<DataTable>` component. It also adds:
+[![npm](https://img.shields.io/npm/v/@ianicdev/datatables2.svg)](https://www.npmjs.com/package/@ianicdev/datatables2)
+[![license](https://img.shields.io/npm/l/@ianicdev/datatables2.svg)](./LICENSE.md)
 
-- **Search** with a debounced global search box
-- **Advanced filters**: a dialog with per-column filter fields (text, select, number, date range, numeric comparison, or your own component)
-- **Hard filters**: preset filter chips that can be toggled
-- **Column manager** to show, hide and drag-reorder columns
-- **Export and print**: Excel (`.xlsx`), CSV, PDF and print
-- **Custom cell rendering** with VNodes or components, plus ready-made link, button and action-menu renderers
-- **Expandable rows** with a component you provide
-- **Persisted state**: search, filters, columns, sorting and paging are saved per table in `localStorage`
-- **A responsive header** that moves toolbar actions into the "More" menu when the table is narrow
-- **i18n**, with English, Greek, German and Portuguese included
+**DataTables2** is a Vue 3 + Vuetify plugin that wraps `v-data-table`, `v-data-table-server` and `v-data-table-virtual`
+in one `<DataTable>` component, and adds search, filters, column management, export and persisted state.
+
+- 📚 Docs, live examples & playground: `npm run dev` (see [Docs app](#docs-app))
+- 📦 npm: [`@ianicdev/datatables2`](https://www.npmjs.com/package/@ianicdev/datatables2)
+- 📝 Changelog: [CHANGELOG.md](./CHANGELOG.md)
 
 ---
 
 ## Table of contents
 
-1. [Requirements](#requirements)
-2. [Installation](#installation)
-3. [Setup in a host app](#setup-in-a-host-app)
-   - [Nuxt](#nuxt)
-4. [Quick start](#quick-start)
-5. [Table modes](#table-modes)
-6. [Component API](#component-api)
-7. [Column definitions (`ColumnDef`)](#column-definitions-columndef)
-8. [Advanced filters](#advanced-filters)
-9. [Hard filters](#hard-filters)
-10. [Server-side tables (`api`)](#server-side-tables-api)
-11. [Table `options`](#table-options)
-12. [Cell renderers](#cell-renderers)
-13. [Methods, events and hooks](#methods-events-and-hooks)
-14. [State persistence](#state-persistence)
-15. [Export and print](#export-and-print)
-16. [Internationalisation](#internationalisation)
-17. [Global plugin options](#global-plugin-options)
-18. [TypeScript](#typescript)
-19. [Developing this plugin](#developing-this-plugin)
-20. [Releasing](#releasing)
-21. [Known limitations and gotchas](#known-limitations-and-gotchas)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Setup in a host app](#setup-in-a-host-app)
+  - [Nuxt](#nuxt)
+- [Quick start](#quick-start)
+- [Table modes](#table-modes)
+- [Component API](#component-api)
+- [Column definitions (`ColumnDef`)](#column-definitions-columndef)
+- [Advanced filters](#advanced-filters)
+- [Hard filters](#hard-filters)
+- [Server-side tables (`api`)](#server-side-tables-api)
+- [Table `options`](#table-options)
+- [Cell renderers](#cell-renderers)
+- [Methods, events and hooks](#methods-events-and-hooks)
+- [State persistence](#state-persistence)
+- [Export and print](#export-and-print)
+- [Internationalisation](#internationalisation)
+- [Global plugin options](#global-plugin-options)
+- [TypeScript](#typescript)
+- [Developing this plugin](#developing-this-plugin)
+- [Releasing](#releasing)
+- [Known limitations and gotchas](#known-limitations-and-gotchas)
+- [License](#license)
+
+---
+
+## Features
+
+- **Search** – a debounced global search box.
+- **Advanced filters** – a dialog with per-column filter fields (text, select, number, date range, numeric comparison,
+  or your own component).
+- **Hard filters** – preset filter chips that can be toggled.
+- **Column manager** – show, hide and drag-reorder columns.
+- **Export and print** – Excel (`.xlsx`), CSV, PDF and print.
+- **Custom cell rendering** – VNodes or components, plus ready-made link, button and action-menu renderers.
+- **Expandable rows** – with a component you provide.
+- **Persisted state** – search, filters, columns, sorting and paging are saved per table in `localStorage`.
+- **Responsive header** – moves toolbar actions into the "More" menu when the table is narrow.
+- **i18n** – English, Greek, German and Portuguese included.
 
 ---
 
 ## Requirements
 
-The host application must provide these packages. They are **not bundled** into the plugin, so they are shared with your app:
+The host application must install these packages (`peerDependencies`). They are **not bundled** into the plugin, so they are shared with your app:
 
-| Package    | Version | Why                                                   |
-| ---------- | ------- | ----------------------------------------------------- |
-| `vue`      | ^3.5    | Framework                                             |
-| `vuetify`  | ^4      | All UI (uses `VDateInput` and `VNumberInput` too)     |
-| `pinia`    | ^4      | Per-table state store                                 |
-| `vue-i18n` | ^11     | All labels go through `$t("$datatables.*")`           |
-| `moment`   | ^2      | Date filter formatting                                |
-| `@vueuse/core` | ^15 | Composables                                           |
+| Package    | Version  | Why                                                   |
+| ---------- | -------- | ----------------------------------------------------- |
+| `vue`      | ^3.5     | Framework                                             |
+| `vuetify`  | ^4       | All UI (uses `VDateInput` and `VNumberInput` too)     |
+| `pinia`    | ^3 or ^4 | Per-table state store                                 |
+| `vue-i18n` | ^11      | All labels go through `$t("$datatables.*")`           |
 
-Also recommended:
+Optional peers:
 
 - `@mdi/font`: the default icons are `mdi-*` names (see [Global plugin options](#global-plugin-options) to change them).
-- `vue-router`: only needed if you use the `DTLink` / `DTButton` renderers with a `to` prop.
+- `vue-router` (^4 or ^5): only needed if you use the `DTLink` / `DTButton` renderers with a `to` prop.
+
+`moment`, `@vueuse/core`, `defu`, `lodash`, `xlsx`, `jspdf` and `jspdf-autotable` are regular dependencies. npm installs them with the plugin, and your app shares them if it already uses a compatible version.
 
 ---
 
@@ -119,7 +134,7 @@ This registers a global, lazily loaded `<DataTable>` component.
 The table keeps its state in `localStorage` and only renders after it mounts in the browser. Register the plugin client-side and put tables inside `<ClientOnly>`; the rest of the page (including data fetching) can still render on the server.
 
 ```bash
-npm install @ianicdev/datatables2 vuetify @mdi/font moment @vueuse/core
+npm install @ianicdev/datatables2 vuetify @mdi/font
 npx nuxi module add pinia      # @pinia/nuxt
 npx nuxi module add i18n       # @nuxtjs/i18n
 ```
@@ -261,7 +276,7 @@ Holds the selected rows (`showSelect` is on by default). It is passed through to
 | `key`             | `string`                                     | Row property. Dot paths such as `"address.city"` are supported. |
 | `value`           | `(item: T) => any`                           | Computes the displayed value. **Also used for print, CSV and PDF export.** |
 | `cell`            | `({ value, item, internalItem, column }) => VNode \| Component \| string` | Custom cell rendering. See [Cell renderers](#cell-renderers). |
-| `hidden`          | `boolean`                                    | Column starts hidden; users can turn it on in the Columns dialog. |
+| `hidden`          | `boolean`                                    | Column starts hidden; users can turn it on in the Columns dialog. Hidden columns are not printed or exported. |
 | `printable`       | `boolean`                                    | `false` leaves the column out of print, Excel, CSV and PDF (use this for action columns). |
 | `excelCellFormat` | `string`                                     | Excel number format for the column, e.g. `"dd/mm/yyyy hh:mm:ss"` or `"#,##0.00"`. Excel then uses the **raw** value, not `value()`. |
 | `advancedFilter`  | `AdvancedFilterConfig \| false`              | Filter config. `false` removes the column from the filter dialog. Leave it out to get a text field. |
@@ -582,7 +597,8 @@ Under **More** (and the Download button on wide tables):
 | CSV    | `<id>_<YYYY-MM-DD>.csv`  | Uses `value()`. Arrays are joined with `, ` and objects are JSON-encoded. |
 | PDF    | `<id>_<YYYY-MM-DD>.pdf`  | **One page per row**, laid out as label/value pairs |
 
-- Exports use **all filtered rows**, not just the current page, and leave out columns with `printable: false`.
+- Exports use **all filtered rows**, not just the current page.
+- Exports use **only the columns the user has enabled**, in the order set in the Columns dialog. Columns with `printable: false` are always left out.
 - In server mode they call `api.get` with `itemsPerPage: -1`.
 
 ---
@@ -701,19 +717,19 @@ src/
   pages/                   # One docs page per topic (file-based routes)
   examples/                # Live example SFCs shown on the pages; their source is shown too
     playground/Playground.vue  # Kitchen-sink table at /playground
-  components/docs/         # DocsPage, DocsExample, DocsDebugPanel, DocsCode, DocsPropsTable
+  components/docs/         # DocsPage, DocsHeading, DocsAlert, DocsExample, DocsDebugPanel, DocsCode, DocsPropsTable, DocsSearch, DocsSettings
   docs/                    # Docs nav, snippets, debug helpers
 ```
 
 ### Docs app
 
-`npm run dev` serves the documentation: one page per topic, each with live examples. On every example:
+`npm run dev` serves the documentation, in the style of the Vuetify docs: grouped navigation, search (`Ctrl K`), page contents, and light / dark / system theme. Each page has live examples. On every example's toolbar:
 
-- **Code** shows the example's real source (imported with `?raw`).
-- **Debug** opens a panel with a log of state changes, events and API calls, the table's live Pinia state, its `localStorage` entry and the registered hooks. It can also reset that table's saved state.
-- **Remount** mounts the example again from its saved state.
+- **Source** (`</>`) shows the example's real source (imported with `?raw`).
+- **Debug** (bug icon) opens a panel with a log of state changes, events and API calls, the table's live Pinia state, its `localStorage` entry and the registered hooks. It can also reset that table's saved state.
+- **Remount** (refresh icon) mounts the example again from its saved state.
 
-The **Debug** switch in the top bar opens every panel. The sidebar shows the version from `package.json`, and `/changelog` renders [`CHANGELOG.md`](CHANGELOG.md). The language picker switches vue-i18n and Vuetify together. The theme button switches between light, dark and the system theme (saved in `localStorage["docs-theme"]`). Examples import `@ianicdev/datatables2` like a host app would; `vite.config.mts` points that name at `src/`. To add an example, see the "Debugging" page (`/debugging`).
+The **Settings** drawer (cog icon) has the theme (saved in `localStorage["docs-theme"]`), the table language (switches vue-i18n and Vuetify together), a switch that opens every debug panel, and a button that clears the saved state of all tables. The sidebar shows the version from `package.json`, and `/changelog` renders [`CHANGELOG.md`](CHANGELOG.md). Examples import `@ianicdev/datatables2` like a host app would; `vite.config.mts` points that name at `src/`. To add an example, see the "Debugging" page (`/debugging`).
 
 ### Testing inside a host project before publishing
 

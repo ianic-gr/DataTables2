@@ -194,7 +194,7 @@
 
 <style scoped>
 .docs-debug {
-  background: rgba(var(--v-theme-on-surface), 0.02);
+  background: rgb(var(--v-theme-surface-light));
 }
 
 .docs-debug__log {

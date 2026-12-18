@@ -33,7 +33,7 @@
     lead="`ColumnDef<T>` extends Vuetify's `DataTableHeader`, so every Vuetify header field works: `title`, `key`, `width`, `align`, `sortable`, `sortRaw`, `cellProps`, `fixed`..."
     title="Column definitions"
   >
-    <h2 id="fields">Fields added by the plugin</h2>
+    <DocsHeading id="fields">Fields added by the plugin</DocsHeading>
     <DocsPropsTable :headers="['Field', 'Type', 'Description']" :rows="fields" />
 
     <p>
@@ -41,7 +41,7 @@
       shown as <code>0</code>.
     </p>
 
-    <h2 id="examples">Examples</h2>
+    <DocsHeading id="examples">Examples</DocsHeading>
 
     <DocsExample
       :code="basicColumnsCode"

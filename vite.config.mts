@@ -93,6 +93,10 @@ export default defineConfig({
         || id === "moment"
         || id === "@vueuse/core"
         || id === "defu"
+        || id === "xlsx"
+        || id === "jspdf"
+        || id === "jspdf-autotable"
+        || id === "lodash"
         || id.startsWith("@vueuse/core/"),
       output: {
         globals: { vue: "Vue", vuetify: "Vuetify", pinia: "Pinia" },

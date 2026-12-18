@@ -26,7 +26,7 @@
       <code>cell</code> only changes what is shown. Search, filters and exports still use the raw value or <code>value()</code>.
     </DocsExample>
 
-    <h2 id="frameworks">Ready-made renderers</h2>
+    <DocsHeading id="frameworks">Ready-made renderers</DocsHeading>
     <p>Get them with <code>useCellRendererFrameworks()</code>:</p>
     <DocsPropsTable :headers="['Renderer', 'Props', 'Renders']" :rows="renderers" />
 

@@ -21,7 +21,7 @@
   const stores = [
     ["`datatables`", "`tables`: one `TableState` per mounted table id."],
     ["`datatablesHooks`", "`hooks`: registered hook functions, shared by every table."],
-    ["`docs`", "Docs app only: the debug switch and the logs."],
+    ["`docs`", "Docs app only: the theme, the debug switch and the logs."],
   ];
 
   const problems = [
@@ -39,26 +39,26 @@
     lead="Tools in these docs for seeing what a table is doing, and fixes for common problems."
     title="Debugging"
   >
-    <h2 id="switch">The Debug switch</h2>
+    <DocsHeading id="switch">The debug setting</DocsHeading>
 
     <p>
-      The <strong>Debug</strong> switch in the top bar opens the debug panel of every example and is remembered between visits
-      (<code>localStorage["docs-debug"]</code>). Each example also has its own <strong>Debug</strong> button.
+      <strong>Open debug panels</strong> in Settings (cog icon in the top bar) opens the debug panel of every example and is remembered between visits
+      (<code>localStorage["docs-debug"]</code>). Each example also has its own debug button (<v-icon icon="mdi-bug-outline" size="small" />).
     </p>
 
     <v-switch
       v-model="docsStore.debug"
-      color="deep-purple"
+      color="primary"
       hide-details
       inset
       label="Debug panels open on every example"
     />
 
-    <h2 id="panel">The debug panel</h2>
+    <DocsHeading id="panel">The debug panel</DocsHeading>
     <DocsPropsTable :headers="['Tab', 'Shows']" :rows="panelTabs" />
     <DocsPropsTable :headers="['Action', 'Does']" :rows="panelActions" />
 
-    <h2 id="logging">Logging from an example</h2>
+    <DocsHeading id="logging">Logging from an example</DocsHeading>
 
     <p>
       State changes are logged automatically. To log your own events or API calls, use <code>useDocsLog()</code> and mark the lines
@@ -67,15 +67,15 @@
 
     <DocsCode :code="docsLogSnippet" label="example" />
 
-    <h2 id="devtools">Vue Devtools</h2>
+    <DocsHeading id="devtools">Vue Devtools</DocsHeading>
     <p>The same data is in the Pinia tab of Vue Devtools:</p>
     <DocsPropsTable :headers="['Store', 'Holds']" :rows="stores" />
 
-    <h2 id="problems">Common problems</h2>
+    <DocsHeading id="problems">Common problems</DocsHeading>
     <DocsPropsTable :headers="['Symptom', 'Likely cause']" :rows="problems" />
     <DocsCode :code="dedupeSnippet" label="vite.config.ts" />
 
-    <h2 id="add-example">Adding an example page</h2>
+    <DocsHeading id="add-example">Adding an example page</DocsHeading>
     <DocsCode :code="addPageSnippet" label="steps" />
   </DocsPage>
 </template>

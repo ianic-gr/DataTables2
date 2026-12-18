@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { docsNav } from "@/docs/nav";
+  import { docsNavFlat, repoUrl } from "@/docs/nav";
   import {
     installSnippet,
     nuxtConfigSnippet,
@@ -11,6 +11,7 @@
     nuxtVuetifySnippet,
     setupSnippet,
   } from "@/docs/snippets";
+  import { version } from "@/docs/version";
   import carsCode from "@/examples/data/cars.ts?raw";
   import QuickStart from "@/examples/intro/QuickStart.vue";
   import quickStartCode from "@/examples/intro/QuickStart.vue?raw";
@@ -29,64 +30,100 @@
   const requirements = [
     ["`vue`", "^3.5", "Framework"],
     ["`vuetify`", "^4", "All UI (uses `VDateInput` and `VNumberInput` too)"],
-    ["`pinia`", "^4", "Per-table state store"],
+    ["`pinia`", "^3 or ^4", "Per-table state store"],
     ["`vue-i18n`", "^11", "All labels go through `$t(\"$datatables.*\")`"],
-    ["`moment`", "^2", "Date filter formatting"],
-    ["`@vueuse/core`", "^15", "Composables"],
+    ["`@mdi/font`", "^7 (optional)", "The default icons are `mdi-*` names"],
+    ["`vue-router`", "^4 or ^5 (optional)", "Only for the `DTLink` / `DTButton` renderers with a `to` prop"],
   ];
 
-  const pages = docsNav.flatMap((group) => group.items).filter((item) => item.to !== "/");
+  const pages = docsNavFlat.filter((item) => item.to !== "/");
 </script>
 
 <template>
   <DocsPage
     lead="A Vue 3 + Vuetify plugin that wraps `v-data-table`, `v-data-table-server` and `v-data-table-virtual` in one `<DataTable>` component, and adds search, filters, column management, export and persisted state."
-    title="Datatables 2"
+    :tags="[`v${version}`, 'Vue 3', 'Vuetify 4', 'TypeScript']"
+    title="DataTables 2"
   >
-    <v-row class="mb-4" density="compact">
+    <div class="d-flex flex-wrap ga-3 mb-8">
+      <v-btn
+        append-icon="mdi-arrow-right"
+        color="primary"
+        rounded="lg"
+        size="large"
+        to="#installation"
+      >
+        Get started
+      </v-btn>
+
+      <v-btn
+        prepend-icon="mdi-play-circle-outline"
+        rounded="lg"
+        size="large"
+        to="/playground"
+        variant="tonal"
+      >
+        Open the playground
+      </v-btn>
+
+      <v-btn
+        :href="repoUrl"
+        prepend-icon="mdi-github"
+        rounded="lg"
+        size="large"
+        target="_blank"
+        variant="text"
+      >
+        GitHub
+      </v-btn>
+    </div>
+
+    <DocsHeading id="features">Features</DocsHeading>
+
+    <v-row>
       <v-col
         v-for="[icon, title, text] in features"
         :key="title"
         cols="12"
-        lg="3"
+        md="3"
         sm="6"
       >
-        <v-card border class="h-100" flat rounded="lg">
-          <v-card-item :prepend-icon="icon" :title="title" />
-          <v-card-text class="text-body-2">{{ text }}</v-card-text>
+        <v-card class="pa-4 h-100 docs-pager" rounded="lg" variant="outlined">
+          <v-avatar class="mb-3" color="primary" rounded="lg" variant="tonal">
+            <v-icon :icon="icon" />
+          </v-avatar>
+
+          <div class="text-title-medium font-weight-bold mb-1">{{ title }}</div>
+          <div class="text-body-medium text-medium-emphasis">{{ text }}</div>
         </v-card>
       </v-col>
     </v-row>
 
-    <v-alert
-      class="mb-6"
-      color="deep-purple"
-      icon="mdi-bug-outline"
-      title="How to use these pages"
-      variant="tonal"
-    >
-      Every example below is the real component running. Use <strong>Code</strong> to see its source,
-      <strong>Debug</strong> to open its log, store state and localStorage entry, and <strong>Remount</strong> to start it
-      again from its saved state. The <strong>Debug</strong> switch in the top bar opens every debug panel, the
-      language picker changes the table language everywhere, and the theme button (sun / moon icon) switches between light, dark and your system theme.
-    </v-alert>
+    <DocsAlert title="How to use these pages" type="tip">
+      Every example is the real component running. Use the toolbar of an example to view its <strong>source</strong>
+      (<v-icon icon="mdi-code-tags" size="small" />), open its <strong>debug panel</strong>
+      (<v-icon icon="mdi-bug-outline" size="small" />) with its log, store state and localStorage entry, or
+      <strong>remount</strong> it (<v-icon icon="mdi-refresh" size="small" />) from its saved state. The theme button (sun / moon
+      icon) switches between light and dark; <strong>Settings</strong> (<v-icon icon="mdi-cog-outline" size="small" />) has the
+      system theme, the table language and a switch that opens every debug panel. Press <kbd>Ctrl K</kbd> to search.
+    </DocsAlert>
 
-    <h2 id="requirements">Requirements</h2>
-    <p>The host app provides these packages. They are not bundled, so they are shared with your app:</p>
+    <DocsHeading id="requirements">Requirements</DocsHeading>
+    <p>The host app installs these packages (<code>peerDependencies</code>). They are not bundled, so they are shared with your app. Other dependencies, such as <code>moment</code>, <code>lodash</code>, <code>xlsx</code> and <code>jspdf</code>, are installed with the plugin.</p>
     <DocsPropsTable :headers="['Package', 'Version', 'Why']" :rows="requirements" />
 
-    <h2 id="installation">Installation</h2>
+    <DocsHeading id="installation">Installation</DocsHeading>
     <DocsCode :code="installSnippet" label="terminal" />
 
-    <h2 id="setup">Setup in a host app</h2>
+    <DocsHeading id="setup">Setup in a host app</DocsHeading>
     <p>This registers a global, lazily loaded <code>&lt;DataTable&gt;</code> component.</p>
     <DocsCode :code="setupSnippet" label="main.ts" />
 
-    <v-alert class="mt-4" density="compact" type="info" variant="tonal">
+    <DocsAlert type="info">
       Already using vue-i18n? Merge the <code>$datatables</code> block into your existing messages. Don't create a second i18n instance.
-    </v-alert>
+    </DocsAlert>
 
-    <h2 id="nuxt">Nuxt integration</h2>
+    <DocsHeading id="nuxt">Nuxt integration</DocsHeading>
 
     <p>
       The same packages, wired through Nuxt modules and plugins. The table keeps its state in <code>localStorage</code> and only
@@ -94,14 +131,14 @@
       <code>&lt;ClientOnly&gt;</code>. The rest of the page, including data fetching, can still render on the server.
     </p>
 
-    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">1. Install</h3>
+    <DocsHeading :level="3">1. Install</DocsHeading>
     <DocsCode :code="nuxtInstallSnippet" label="terminal" />
 
-    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">2. Configure Nuxt</h3>
+    <DocsHeading :level="3">2. Configure Nuxt</DocsHeading>
     <p>Pinia and vue-i18n come from their Nuxt modules. Load the icon and table styles globally.</p>
     <DocsCode :code="nuxtConfigSnippet" label="nuxt.config.ts" />
 
-    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">3. Add the table translations</h3>
+    <DocsHeading :level="3">3. Add the table translations</DocsHeading>
 
     <p>
       Use the i18n instance <code>@nuxtjs/i18n</code> creates; don't create a second one. Merge <code>$datatables</code> into your own
@@ -110,7 +147,7 @@
 
     <DocsCode :code="nuxtI18nSnippet" label="i18n/i18n.config.ts" />
 
-    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">4. Register Vuetify and the table</h3>
+    <DocsHeading :level="3">4. Register Vuetify and the table</DocsHeading>
 
     <p>
       Skip the Vuetify plugin if you already use one (or <code>vuetify-nuxt-module</code>). Plugins whose file name ends in
@@ -120,19 +157,19 @@
     <DocsCode class="mb-4" :code="nuxtVuetifySnippet" label="plugins/vuetify.ts" />
     <DocsCode :code="nuxtPluginSnippet" label="plugins/datatables.client.ts" />
 
-    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">5. Use it in a page</h3>
+    <DocsHeading :level="3">5. Use it in a page</DocsHeading>
     <DocsCode :code="nuxtUsageSnippet" label="pages/users.vue" />
 
-    <v-alert class="mt-4" density="compact" type="info" variant="tonal">
+    <DocsAlert type="info">
       <code>&lt;DataTable&gt;</code> is only registered in the browser. Outside <code>&lt;ClientOnly&gt;</code> the server render
       warns that it cannot resolve the component, and the page may show a hydration mismatch.
-    </v-alert>
+    </DocsAlert>
 
-    <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Testing a linked build</h3>
+    <DocsHeading :level="3">Testing a linked build</DocsHeading>
     <p>When the package is <code>npm link</code>-ed into a Nuxt app, make sure only one copy of the shared libraries loads:</p>
     <DocsCode :code="nuxtDedupeSnippet" label="nuxt.config.ts" />
 
-    <h2 id="quick-start">Quick start</h2>
+    <DocsHeading id="quick-start">Quick start</DocsHeading>
 
     <DocsExample
       :code="quickStartCode"
@@ -148,7 +185,7 @@
       </p>
     </DocsExample>
 
-    <h2 id="pages">All pages</h2>
+    <DocsHeading id="pages">All pages</DocsHeading>
 
     <v-row density="compact">
       <v-col
@@ -159,12 +196,22 @@
         sm="6"
       >
         <v-card
-          :prepend-icon="page.icon"
+          class="pa-4 h-100 docs-pager"
           rounded="lg"
-          :title="page.title"
           :to="page.to"
-          variant="tonal"
-        />
+          variant="outlined"
+        >
+          <div class="d-flex align-center ga-3">
+            <v-avatar color="primary" rounded="lg" size="36" variant="tonal">
+              <v-icon :icon="page.icon" size="20" />
+            </v-avatar>
+
+            <div>
+              <div class="text-title-small font-weight-bold">{{ page.title }}</div>
+              <div class="text-body-small text-medium-emphasis">{{ page.group }}</div>
+            </div>
+          </div>
+        </v-card>
       </v-col>
     </v-row>
   </DocsPage>

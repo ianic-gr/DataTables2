@@ -16,16 +16,16 @@
       table-id="docs-i18n"
       title="Switching the locale"
     >
-      Switch the language and open the filter dialog, the columns dialog or the ⋮ menu. The language picker in the top bar
+      Switch the language and open the filter dialog, the columns dialog or the ⋮ menu. The table language in Settings (cog icon in the top bar)
       does the same for every page.
     </DocsExample>
 
-    <h2 id="custom">Add a language or override strings</h2>
+    <DocsHeading id="custom">Add a language or override strings</DocsHeading>
     <p>Provide the same keys under <code>$datatables</code>:</p>
     <DocsCode :code="customLocaleSnippet" label="i18n.ts" />
 
-    <v-alert class="mt-4" density="compact" type="info" variant="tonal">
+    <DocsAlert type="info">
       The <code>locale</code> prop of <code>&lt;DataTable&gt;</code> is reserved and not read yet.
-    </v-alert>
+    </DocsAlert>
   </DocsPage>
 </template>

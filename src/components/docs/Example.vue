@@ -91,100 +91,107 @@
 </script>
 
 <template>
-  <v-card
-    :id="anchor"
-    border
-    class="docs-example mb-10"
-    flat
-    rounded="lg"
-  >
-    <div class="d-flex align-center flex-wrap ga-2 px-4 pt-3 pb-2">
-      <div class="me-auto">
-        <h3 class="text-h6">
-          <a class="docs-anchor" :href="`#${anchor}`">{{ title }}</a>
-        </h3>
+  <section class="docs-example my-8">
+    <DocsHeading :id="anchor" :level="3">{{ title }}</DocsHeading>
 
-        <div class="text-caption text-medium-emphasis">
-          Table id: <code>{{ tableId }}</code>
-        </div>
-      </div>
-
-      <v-btn
-        class="text-none"
-        prepend-icon="mdi-code-tags"
-        size="small"
-        text="Code"
-        :variant="showCode ? 'tonal' : 'text'"
-        @click="showCode = !showCode"
-      />
-
-      <v-btn
-        class="text-none"
-        :color="showDebug ? 'deep-purple' : undefined"
-        prepend-icon="mdi-bug-outline"
-        size="small"
-        text="Debug"
-        :variant="showDebug ? 'tonal' : 'text'"
-        @click="showDebug = !showDebug"
-      />
-
-      <v-btn
-        class="text-none"
-        prepend-icon="mdi-reload"
-        size="small"
-        text="Remount"
-        variant="text"
-        @click="remount"
-      />
-    </div>
-
-    <div v-if="$slots.default" class="px-4 pb-2 text-body-2 docs-prose">
+    <div v-if="$slots.default" class="docs-prose mb-4">
       <slot />
     </div>
 
-    <v-divider />
+    <v-card class="docs-example__card" rounded="lg" variant="outlined">
+      <v-toolbar class="docs-example__toolbar px-2" color="transparent" density="compact">
+        <span class="docs-example__file text-medium-emphasis docs-mono ms-2 text-truncate">{{ fileName }}</span>
 
-    <div class="pa-4 docs-example__preview">
-      <component :is="component" :key="mountKey" />
-    </div>
+        <v-chip
+          class="docs-mono ms-2 d-none d-sm-flex"
+          label
+          size="x-small"
+          title="Table id"
+          variant="tonal"
+        >
+          #{{ tableId }}
+        </v-chip>
 
-    <v-expand-transition>
-      <div v-if="showCode">
-        <v-divider />
+        <v-spacer />
 
-        <v-tabs v-if="sources.length > 1" v-model="codeTab" color="primary" density="compact">
-          <v-tab v-for="(source, i) in sources" :key="source.label" class="text-none" :value="i">
-            {{ source.label }}
-          </v-tab>
-        </v-tabs>
+        <v-tooltip location="top" text="Remount example">
+          <template #activator="{ props: tip }">
+            <v-btn
+              v-bind="tip"
+              icon="mdi-refresh"
+              size="small"
+              variant="text"
+              @click="remount"
+            />
+          </template>
+        </v-tooltip>
 
-        <div class="pa-3">
-          <DocsCode :code="sources[codeTab]!.code" :label="sources[codeTab]!.label" />
+        <v-tooltip location="top" :text="showDebug ? 'Hide debug panel' : 'Debug: log, store state, localStorage & hooks'">
+          <template #activator="{ props: tip }">
+            <v-btn
+              v-bind="tip"
+              :active="showDebug"
+              icon="mdi-bug-outline"
+              size="small"
+              variant="text"
+              @click="showDebug = !showDebug"
+            />
+          </template>
+        </v-tooltip>
+
+        <v-tooltip location="top" :text="showCode ? 'Hide source' : 'View source'">
+          <template #activator="{ props: tip }">
+            <v-btn
+              v-bind="tip"
+              :active="showCode"
+              icon="mdi-code-tags"
+              size="small"
+              variant="text"
+              @click="showCode = !showCode"
+            />
+          </template>
+        </v-tooltip>
+      </v-toolbar>
+
+      <v-expand-transition>
+        <div v-if="showCode" class="docs-example__code">
+          <v-divider />
+
+          <v-tabs v-model="codeTab" class="px-2" color="primary" density="compact">
+            <v-tab
+              v-for="(source, i) in sources"
+              :key="source.label"
+              class="text-none"
+              :value="i"
+            >
+              {{ source.label }}
+            </v-tab>
+          </v-tabs>
+
+          <v-divider />
+
+          <DocsCode :code="sources[codeTab]!.code" flat max-height="560px" />
         </div>
-      </div>
-    </v-expand-transition>
+      </v-expand-transition>
 
-    <v-expand-transition>
-      <div v-if="showDebug">
-        <v-divider />
-        <DocsDebugPanel :table-id="tableId" @remount="remount" />
+      <v-divider />
+
+      <div class="pa-4 pa-sm-6 docs-example__preview">
+        <component :is="component" :key="mountKey" />
       </div>
-    </v-expand-transition>
-  </v-card>
+
+      <v-expand-transition>
+        <div v-if="showDebug">
+          <v-divider />
+          <DocsDebugPanel :table-id="tableId" @remount="remount" />
+        </div>
+      </v-expand-transition>
+    </v-card>
+  </section>
 </template>
 
 <style scoped>
 .docs-example__preview {
   background: rgb(var(--v-theme-surface));
-}
-
-.docs-anchor {
-  color: inherit;
-  text-decoration: none;
-}
-
-.docs-anchor:hover::after {
-  content: " #";
-  color: rgb(var(--v-theme-primary));
 }
 </style>

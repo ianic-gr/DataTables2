@@ -336,6 +336,8 @@ describe("clear table data dialog", () => {
   async function prepareState() {
     const w = await mountDataTable({ headers, data, hardFilters, options: noSelect });
     const store = useDatatablesStore();
+    // State is only persisted once the table has hashed its headers, so wait for that first
+    await waitUntil(() => !!store.getCurrentTable("cars")?.options.hash);
     w.vm.updateAdvancedFilter("model", "a");
     store.setData({ table_id: "cars", name: "search", value: { query: "x" } });
     store.setData({ table_id: "cars", name: "hardFilters", value: { query: { audi: hardFilters[0] } } });
@@ -361,11 +363,15 @@ describe("clear table data dialog", () => {
     await submit(content, "Clear Table Data");
 
     await waitUntil(() => expect(w.emitted("refreshTable")).toHaveLength(1));
-    const state = store.getCurrentTable("cars")!;
-    expect(state.search.query).toBe("");
-    expect(state.advancedFilters.query).toEqual({});
-    expect(state.hardFilters.query).toEqual({ audi: expect.objectContaining({ value: "audi" }) });
-    expect(state.options.columns.selected).toEqual(["make"]);
+    // The remount resets the table in the store and restores the saved state asynchronously
+    // (after hashing the headers), so wait for it to settle and re-read the replaced state object
+    await waitUntil(() => {
+      const state = store.getCurrentTable("cars")!;
+      expect(state.search.query).toBe("");
+      expect(state.advancedFilters.query).toEqual({});
+      expect(state.hardFilters.query).toEqual({ audi: expect.objectContaining({ value: "audi" }) });
+      expect(state.options.columns.selected).toEqual(["make"]);
+    });
   });
 
   it("clears everything when every part is selected", async () => {
