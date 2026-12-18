@@ -28,10 +28,10 @@
       this table's entry.
     </DocsExample>
 
-    <h2 id="shape">Saved shape</h2>
+    <DocsHeading id="shape">Saved shape</DocsHeading>
     <DocsCode :code="storageSnippet" label="localStorage" />
 
-    <h2 id="reset">When saved state is dropped</h2>
+    <DocsHeading id="reset">When saved state is dropped</DocsHeading>
 
     <ul>
       <li>
@@ -46,8 +46,8 @@
       </li>
     </ul>
 
-    <v-alert class="mt-4" density="compact" type="warning" variant="tonal">
+    <DocsAlert type="warning">
       The table <code>id</code> must be unique. Two mounted tables with the same id share and overwrite each other's state.
-    </v-alert>
+    </DocsAlert>
   </DocsPage>
 </template>

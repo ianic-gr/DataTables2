@@ -169,7 +169,7 @@ import myExampleCode from "@/examples/<topic>/MyExample.vue?raw";
 
 // 3. add the page to src/docs/nav.ts`;
 
-export const nuxtInstallSnippet = `npm install @ianicdev/datatables2 vuetify @mdi/font moment @vueuse/core
+export const nuxtInstallSnippet = `npm install @ianicdev/datatables2 vuetify @mdi/font
 npx nuxi module add pinia      # @pinia/nuxt
 npx nuxi module add i18n       # @nuxtjs/i18n`;
 

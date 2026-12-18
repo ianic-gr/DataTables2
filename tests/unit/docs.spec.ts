@@ -86,6 +86,13 @@ describe("parseChangelog", () => {
     expect(releases[1]).toMatchObject({ version: "Unreleased", date: "" });
     expect(releases[1]!.blocks).toHaveLength(2);
   });
+
+  it("drops the brackets of Keep-a-Changelog version headings", () => {
+    const { releases } = parseChangelog(["## [1.0.3] - 2026-12-18", "## [0.15.x] - 2026-07-31 to 2026-11-26"].join("\n"));
+
+    expect(releases[0]).toMatchObject({ version: "1.0.3", date: "2026-12-18" });
+    expect(releases[1]).toMatchObject({ version: "0.15.x", date: "2026-07-31 to 2026-11-26" });
+  });
 });
 
 describe("docsNav", () => {

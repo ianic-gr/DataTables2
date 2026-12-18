@@ -28,10 +28,10 @@
   >
     <DocsPropsTable :headers="['Key', 'Type', 'Description']" :rows="optionKeys" />
 
-    <v-alert class="mb-8" density="compact" type="info" variant="tonal">
+    <DocsAlert type="info">
       Wrap every component you pass through <code>options</code> or <code>headers</code> in <code>markRaw()</code>.
       Attributes such as <code>class</code>, <code>elevation</code> or <code>border</code> on <code>&lt;DataTable&gt;</code> go onto the wrapping <code>v-card</code>.
-    </v-alert>
+    </DocsAlert>
 
     <DocsExample
       :code="expandedRowsCode"
@@ -57,7 +57,7 @@
       <code>header: false</code> with no selection, compact density and a custom colour.
     </DocsExample>
 
-    <h2 id="dark-theme">Dark theme</h2>
+    <DocsHeading id="dark-theme">Dark theme</DocsHeading>
 
     <p>
       There is no table option for it: the table follows your app's Vuetify theme. Switch it with the theme button in the top bar
@@ -66,7 +66,7 @@
 
     <DocsCode class="mb-4" :code="themeSnippet" label="theme" />
 
-    <h2 id="global">Global plugin options</h2>
+    <DocsHeading id="global">Global plugin options</DocsHeading>
 
     <p>
       The second argument to <code>app.use(DataTables, ...)</code> sets defaults for every table and is deep-merged with the built-in

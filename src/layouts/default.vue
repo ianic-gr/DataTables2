@@ -1,269 +1,311 @@
 <script setup lang="ts">
-  import { useLocalStorage } from "@vueuse/core";
+  import { storeToRefs } from "pinia";
   import { useI18n } from "vue-i18n";
   import { useDisplay, useLocale, useTheme } from "vuetify";
-  import { docsNav } from "@/docs/nav";
-  import { removeAllTableStates } from "@/docs/tableStorage";
+  import { docsNav, npmUrl, repoUrl } from "@/docs/nav";
   import { version } from "@/docs/version";
   import { useDocsStore } from "@/stores/docsStore";
+  import "@/styles/docs.scss";
 
-  const docsStore = useDocsStore();
-  const { locale } = useI18n();
-  const { mdAndUp } = useDisplay();
+  interface TocItem {
+    id: string;
+    text: string;
+    level: number;
+  }
+
+  const route = useRoute();
+  const router = useRouter();
+  const { lgAndUp, mdAndUp } = useDisplay();
+  const { locale } = useI18n({ useScope: "global" });
   const { current: vuetifyLocale } = useLocale();
+  const { theme: themeChoice } = storeToRefs(useDocsStore());
+
+  const drawer = ref<boolean | null>(null);
+  const searchOpen = ref(false);
+  const settingsOpen = ref(false);
+
+  // ── Theme & language ───────────────────────────────────────────────
+  // Light, dark, or follow the OS. Saved for the next visit.
+  const theme = useTheme();
+  watch(themeChoice, (value) => theme.change(value), { immediate: true });
+
+  function toggleTheme(event: MouseEvent) {
+    theme.setTransitionOrigin(event.currentTarget as HTMLElement);
+    themeChoice.value = theme.current.value.dark ? "light" : "dark";
+  }
 
   // The table strings follow vue-i18n; Vuetify's own strings (pagination, date picker) follow its locale
   watch(locale, (value) => (vuetifyLocale.value = value), { immediate: true });
 
-  // Light, dark, or follow the OS. Saved for the next visit.
-  type ThemeChoice = "light" | "dark" | "system";
-  const theme = useTheme();
-  const themeChoice = useLocalStorage<ThemeChoice>("docs-theme", "system");
-  watch(themeChoice, (value) => theme.change(value), { immediate: true });
+  // ── Navigation ─────────────────────────────────────────────────────
+  const groupOf = (path: string) => docsNav.find((group) => group.items.some((item) => item.to === path))?.title;
+  const openedGroups = ref<string[]>(docsNav.map((group) => group.title));
 
-  const themes: Array<{ value: ThemeChoice; icon: string; title: string }> = [
-    { value: "light", icon: "mdi-white-balance-sunny", title: "Light" },
-    { value: "dark", icon: "mdi-weather-night", title: "Dark" },
-    { value: "system", icon: "mdi-theme-light-dark", title: "System" },
-  ];
-  const currentTheme = computed(() => themes.find((item) => item.value === themeChoice.value) ?? themes[2]!);
-  // v-list selection is an array
-  const themeSelection = computed({
-    get: () => [themeChoice.value],
-    set: (value: ThemeChoice[]) => value[0] && (themeChoice.value = value[0]),
-  });
+  watch(
+    () => route.path,
+    (path) => {
+      const group = groupOf(path);
+      if (group && !openedGroups.value.includes(group)) openedGroups.value = [...openedGroups.value, group];
+    },
+  );
 
-  const drawer = ref<boolean | null>(null);
-  const navSearch = ref("");
-  const clearDialog = ref(false);
+  // ── Table of contents (h2 / h3 of the page) with scroll spy ────────
+  const contentRef = ref<HTMLElement>();
+  const toc = ref<TocItem[]>([]);
+  const activeId = ref<string>();
+  let observer: MutationObserver | undefined;
 
-  const locales = [
-    { title: "English", value: "en" },
-    { title: "Ελληνικά", value: "el" },
-    { title: "Deutsch", value: "de" },
-    { title: "Português", value: "pt" },
-  ];
-
-  const filteredNav = computed(() => {
-    const query = navSearch.value.trim().toLowerCase();
-    if (!query) return docsNav;
-
-    return docsNav
-      .map((group) => ({
-        ...group,
-        items: group.items.filter((item) => `${group.title} ${item.title}`.toLowerCase().includes(query)),
-      }))
-      .filter((group) => group.items.length);
-  });
-
-  const clearAllState = () => {
-    removeAllTableStates();
-    window.location.reload();
+  const onScroll = () => {
+    let current: string | undefined;
+    for (const item of toc.value) {
+      const el = document.querySelector<HTMLElement>(`#${CSS.escape(item.id)}`);
+      if (el && el.getBoundingClientRect().top < 120) current = item.id;
+    }
+    activeId.value = current ?? toc.value[0]?.id;
   };
+
+  const buildToc = () => {
+    const headings = contentRef.value?.querySelectorAll<HTMLElement>("[data-toc]") ?? [];
+    const items = [...headings].map((heading) => ({
+      id: heading.id,
+      text: heading.textContent?.replace(/^#\s*/, "").trim() ?? "",
+      level: Number(heading.dataset.toc),
+    }));
+
+    if (JSON.stringify(items) !== JSON.stringify(toc.value)) toc.value = items;
+    onScroll();
+  };
+
+  const scrollTo = (id: string) => {
+    const el = document.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+    if (!el) return;
+
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "smooth" });
+    history.replaceState(history.state, "", `#${id}`);
+  };
+
+  // Plain internal links in docs strings (e.g. the changelog) go through the router instead of reloading the page.
+  const onContentClick = (event: MouseEvent) => {
+    const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[href^='/']");
+    if (!link || event.defaultPrevented || link.target || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    event.preventDefault();
+    router.push(link.getAttribute("href")!);
+  };
+
+  const onKeydown = (event: KeyboardEvent) => {
+    const target = event.target as HTMLElement;
+    const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable;
+
+    if ((event.key === "k" && (event.ctrlKey || event.metaKey)) || (event.key === "/" && !typing)) {
+      event.preventDefault();
+      searchOpen.value = true;
+    }
+  };
+
+  const scrollToHash = (delay = 300) => {
+    if (route.hash) setTimeout(() => scrollTo(decodeURIComponent(route.hash.slice(1))), delay);
+  };
+
+  onMounted(() => {
+    observer = new MutationObserver(() => buildToc());
+    if (contentRef.value) observer.observe(contentRef.value, { childList: true, subtree: true });
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onKeydown);
+    buildToc();
+
+    // Deep link on first load: wait for the lazy page and its async content
+    scrollToHash(800);
+  });
+
+  onBeforeUnmount(() => {
+    observer?.disconnect();
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("keydown", onKeydown);
+  });
+
+  watch(
+    () => route.path,
+    async () => {
+      await nextTick();
+      buildToc();
+
+      if (route.hash) scrollToHash();
+      else window.scrollTo({ top: 0 });
+    },
+  );
+
+  // Same page, new anchor (e.g. a link to a changelog release)
+  watch(
+    () => route.hash,
+    () => scrollToHash(50),
+  );
 </script>
 
 <template>
   <v-app>
-    <v-app-bar border="b" flat>
-      <v-app-bar-nav-icon v-if="!mdAndUp" @click="drawer = !drawer" />
+    <v-app-bar border="b" class="docs-app-bar" flat height="64">
+      <v-app-bar-nav-icon v-if="!lgAndUp" @click="drawer = !drawer" />
 
-      <v-app-bar-title>
-        <router-link class="text-decoration-none text-high-emphasis" to="/">📃 Datatables 2</router-link>
-        <span class="text-caption text-medium-emphasis ms-2">docs &amp; playground</span>
-      </v-app-bar-title>
+      <router-link class="d-flex align-center text-decoration-none text-high-emphasis ms-4" to="/">
+        <v-avatar class="me-3" color="primary" rounded="lg" size="32">
+          <v-icon icon="mdi-table-large" size="20" />
+        </v-avatar>
 
-      <template #append>
-        <v-select
-          v-model="locale"
-          class="me-2"
-          density="compact"
-          hide-details
-          :items="locales"
-          prepend-inner-icon="mdi-translate"
-          style="width: 170px"
-          title="Table language (vue-i18n global locale)"
-          variant="outlined"
-        />
+        <span class="text-title-large font-weight-bold">DataTables</span>
+        <span class="text-title-large font-weight-light ms-1">2</span>
+      </router-link>
 
-        <v-menu location="bottom end">
-          <template #activator="{ props: themeMenuProps }">
-            <v-btn
-              class="me-1"
-              :icon="currentTheme.icon"
-              :title="`Theme: ${currentTheme.title}`"
-              variant="text"
-              v-bind="themeMenuProps"
-            />
-          </template>
+      <v-chip
+        class="ms-3 font-weight-medium d-none d-sm-flex"
+        color="primary"
+        size="small"
+        title="Changelog"
+        to="/changelog"
+        variant="tonal"
+      >
+        v{{ version }}
+      </v-chip>
 
-          <v-list v-model:selected="themeSelection" density="compact" mandatory slim>
-            <v-list-item
-              v-for="item in themes"
-              :key="item.value"
-              color="primary"
-              :prepend-icon="item.icon"
-              :title="item.title"
-              :value="item.value"
-            />
-          </v-list>
-        </v-menu>
+      <v-spacer />
 
-        <v-switch
-          v-model="docsStore.debug"
-          class="me-2"
-          color="deep-purple"
-          density="compact"
-          hide-details
-          inset
-          label="Debug"
-          title="Open the debug panel of every example"
-        />
+      <v-btn
+        v-if="mdAndUp"
+        class="docs-search-btn text-none me-2"
+        prepend-icon="mdi-magnify"
+        rounded="lg"
+        variant="tonal"
+        @click="searchOpen = true"
+      >
+        <span class="text-medium-emphasis me-8">Search</span>
+        <v-kbd class="text-body-small">Ctrl K</v-kbd>
+      </v-btn>
 
-        <v-menu location="bottom end">
-          <template #activator="{ props: menuProps }">
-            <v-btn icon="mdi-dots-vertical" variant="text" v-bind="menuProps" />
-          </template>
+      <v-btn v-else icon="mdi-magnify" @click="searchOpen = true" />
 
-          <v-list density="compact" slim>
-            <v-list-item
-              prepend-icon="mdi-eraser-variant"
-              title="Clear saved state of all tables"
-              @click="clearDialog = true"
-            />
+      <v-btn :href="repoUrl" icon="mdi-github" target="_blank" title="GitHub" />
 
-            <v-list-item prepend-icon="mdi-bug-outline" title="About debugging" to="/debugging" />
-          </v-list>
-        </v-menu>
-      </template>
+      <v-btn
+        class="d-none d-sm-flex"
+        :href="npmUrl"
+        icon="mdi-package-variant-closed"
+        target="_blank"
+        title="npm"
+      />
+
+      <v-btn
+        :icon="theme.current.value.dark ? 'mdi-weather-night' : 'mdi-white-balance-sunny'"
+        title="Toggle theme"
+        @click="toggleTheme"
+      />
+
+      <v-btn
+        class="me-2"
+        icon="mdi-cog-outline"
+        title="Settings"
+        @click="settingsOpen = true"
+      />
     </v-app-bar>
 
-    <v-navigation-drawer v-model="drawer" :permanent="mdAndUp" width="270">
-      <div class="pa-3">
-        <v-text-field
-          v-model="navSearch"
-          clearable
-          density="compact"
-          flat
-          hide-details
-          placeholder="Search docs"
-          prepend-inner-icon="mdi-magnify"
-          rounded="lg"
-          variant="solo-filled"
-        />
-      </div>
-
-      <v-list density="compact" nav>
-        <template v-for="group in filteredNav" :key="group.title">
-          <v-list-subheader class="text-uppercase font-weight-bold">{{ group.title }}</v-list-subheader>
+    <v-navigation-drawer v-model="drawer" class="docs-nav" width="280">
+      <v-list
+        v-model:opened="openedGroups"
+        class="pt-4"
+        color="primary"
+        density="compact"
+        nav
+        open-strategy="multiple"
+      >
+        <v-list-group v-for="group in docsNav" :key="group.title" :value="group.title">
+          <template #activator="{ props }">
+            <v-list-item v-bind="props" class="font-weight-bold" :prepend-icon="group.icon">
+              <v-list-item-title class="font-weight-bold">{{ group.title }}</v-list-item-title>
+            </v-list-item>
+          </template>
 
           <v-list-item
             v-for="item in group.items"
             :key="item.to"
-            color="primary"
+            class="docs-nav__item"
             exact
-            :prepend-icon="item.icon"
             rounded="lg"
             :title="item.title"
             :to="item.to"
-          />
-        </template>
-
-        <div v-if="filteredNav.length === 0" class="text-body-2 text-medium-emphasis pa-4">No page matches “{{ navSearch }}”.</div>
+          >
+            <template v-if="item.badge" #append>
+              <v-chip
+                color="success"
+                label
+                size="x-small"
+                variant="flat"
+              >
+                {{ item.badge }}
+              </v-chip>
+            </template>
+          </v-list-item>
+        </v-list-group>
       </v-list>
 
       <template #append>
         <v-divider />
 
-        <div class="d-flex align-center ga-2 pa-3">
-          <v-chip
+        <div class="d-flex align-center px-4 py-3 ga-2">
+          <v-icon class="text-medium-emphasis" icon="mdi-tag-outline" size="18" />
+
+          <div class="flex-grow-1">
+            <div class="text-label-small text-uppercase docs-overline text-medium-emphasis">Version</div>
+            <div class="docs-mono text-body-medium font-weight-bold">v{{ version }}</div>
+          </div>
+
+          <v-btn
+            class="text-none"
             color="primary"
-            label
-            prepend-icon="mdi-tag-outline"
+            prepend-icon="mdi-history"
+            rounded="lg"
             size="small"
-            :title="`@ianicdev/datatables2 version ${version} (package.json)`"
             to="/changelog"
             variant="tonal"
           >
-            v{{ version }}
-          </v-chip>
-
-          <router-link class="text-caption text-medium-emphasis" to="/changelog">Changelog</router-link>
+            Changelog
+          </v-btn>
         </div>
       </template>
     </v-navigation-drawer>
 
-    <v-main class="docs-main">
-      <v-container class="docs-content py-8" style="max-width: 1280px">
-        <router-view />
+    <v-navigation-drawer
+      v-if="lgAndUp && toc.length > 0"
+      class="docs-toc"
+      floating
+      location="right"
+      permanent
+      width="240"
+    >
+      <div class="pt-8 pe-4">
+        <div class="text-label-small text-uppercase docs-overline text-medium-emphasis mb-2 ps-4">Contents</div>
+
+        <ul class="docs-toc__list">
+          <li
+            v-for="item in toc"
+            :key="item.id"
+            class="docs-toc__item"
+            :class="{ 'docs-toc__item--active': item.id === activeId, 'docs-toc__item--sub': item.level === 3 }"
+          >
+            <a :href="`#${item.id}`" @click.prevent="scrollTo(item.id)">{{ item.text }}</a>
+          </li>
+        </ul>
+      </div>
+    </v-navigation-drawer>
+
+    <v-main>
+      <v-container class="docs-container px-4 px-md-8 py-8">
+        <div ref="contentRef" @click="onContentClick">
+          <router-view />
+        </div>
       </v-container>
     </v-main>
 
-    <v-dialog v-model="clearDialog" max-width="420">
-      <v-card prepend-icon="mdi-eraser-variant" title="Clear saved state?">
-        <v-card-text>
-          Removes <code>datatables-state</code> and <code>datatables-state-v</code> from localStorage and reloads the page.
-          Every table starts again from its defaults.
-        </v-card-text>
-
-        <v-card-actions>
-          <v-btn class="text-none" text="Cancel" @click="clearDialog = false" />
-
-          <v-btn
-            class="text-none"
-            color="error"
-            text="Clear and reload"
-            variant="flat"
-            @click="clearAllState"
-          />
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <DocsSearch v-model="searchOpen" />
+    <DocsSettings v-model="settingsOpen" />
   </v-app>
 </template>
-
-<style lang="scss">
-// Slightly off the page colour in both themes, so the white/dark cards stand out
-.docs-main {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-}
-
-.docs-content {
-  h1 {
-    font-size: 2rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-  }
-
-  h2 {
-    font-size: 1.4rem;
-    font-weight: 600;
-    margin: 2.5rem 0 0.75rem;
-    scroll-margin-top: 80px;
-  }
-
-  .docs-example {
-    scroll-margin-top: 80px;
-  }
-}
-
-.docs-prose,
-.docs-content {
-  p {
-    margin-bottom: 0.75rem;
-    line-height: 1.65;
-  }
-
-  ul {
-    margin: 0 0 0.75rem 1.5rem;
-    line-height: 1.65;
-  }
-
-  :not(pre) > code {
-    font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.85em;
-    padding: 0.1em 0.35em;
-    border-radius: 4px;
-    background: rgba(var(--v-theme-on-surface), 0.07);
-  }
-}
-</style>

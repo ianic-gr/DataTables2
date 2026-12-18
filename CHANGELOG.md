@@ -1,16 +1,27 @@
 # Changelog
 
-All notable changes to `@ianicdev/datatables2`. Releases are grouped by minor version; the date range covers the first and last patch release of that line. Dependency-only updates are summarised.
+All notable changes to `@ianicdev/datatables2` are documented in this file.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, releases are grouped by minor version; the date
+range covers the first and last patch release of that line. Dependency-only updates are summarised.
 
-## 1.0.2 - 2026-12-09
+## [1.0.3] - 2026-12-18
+
+### Changed
+
+- `vue`, `vuetify`, `pinia` and `vue-i18n` are now `peerDependencies`, so the host app's copy is always the one used. `vue-router` and `@mdi/font` are optional peers. If your app doesn't already list `vue`, `vuetify`, `pinia` and `vue-i18n`, install them.
+- `pinia` ^3 is now accepted as well as ^4.
+- `xlsx`, `jspdf`, `jspdf-autotable` and `lodash` are no longer bundled into `dist`. They are still installed with the plugin, and npm can share them with your app.
+- Removed the unused `qs`, `core-js` and `roboto-fontface` dependencies.
+
+## [1.0.2] - 2026-12-09
 
 ### Changed
 
 - Print, Excel, CSV and PDF now use only the columns the user has enabled, in the order set in the Columns dialog. They used to include every column, hidden ones too, in the declared order. Columns with `printable: false` are still always left out.
 
-## 1.0.1 - 2026-12-04
+## [1.0.1] - 2026-12-04
 
 ### Fixed
 
@@ -25,7 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Test suite (Vitest): `npm test` and `npm run test:watch`.
 
-## 1.0.0 - 2026-12-04
+## [1.0.0] - 2026-12-04
 
 First stable release. No breaking changes from 0.16.0.
 
@@ -38,13 +49,13 @@ First stable release. No breaking changes from 0.16.0.
 
 - `ColumnDef` type now includes `lock`, which was documented but missing from `lib/index.d.ts`.
 
-## 0.16.0 - 2026-12-03
+## [0.16.0] - 2026-12-03
 
 ### Changed
 
 - Full TypeScript support: the source is now TypeScript, with internal types in `src/types`.
 
-## 0.15.x - 2026-07-31 to 2026-11-26
+## [0.15.x] - 2026-07-31 to 2026-11-26
 
 ### Added
 
@@ -59,7 +70,7 @@ First stable release. No breaking changes from 0.16.0.
 
 - Responsive layout of the filters header.
 
-## 0.14.x - 2026-06-03 to 2026-07-16
+## [0.14.x] - 2026-06-03 to 2026-07-16
 
 ### Added
 
@@ -78,7 +89,7 @@ First stable release. No breaking changes from 0.16.0.
 - Reactivity error with header components passed through `options`.
 - Performance of client-side filtering (`useTableData`).
 
-## 0.13.x - 2026-04-22 to 2026-04-29
+## [0.13.x] - 2026-04-22 to 2026-04-29
 
 ### Added
 
@@ -88,7 +99,7 @@ First stable release. No breaking changes from 0.16.0.
 
 - Resize observer error.
 
-## 0.12.x - 2026-03-11 to 2026-04-07
+## [0.12.x] - 2026-03-11 to 2026-04-07
 
 ### Added
 
@@ -103,14 +114,14 @@ First stable release. No breaking changes from 0.16.0.
 
 - Error in `refetchData`.
 
-## 0.11.x - 2026-01-20 to 2026-03-04
+## [0.11.x] - 2026-01-20 to 2026-03-04
 
 ### Added
 
 - Responsive header: toolbar actions move into the More menu on narrow tables.
 - `ColumnDef<T>` type, then more typed fields (`value`, `cell`, `advancedFilter` options per component).
 
-## 0.10.x - 2025-11-20 to 2026-01-07
+## [0.10.x] - 2025-11-20 to 2026-01-07
 
 ### Added
 
@@ -128,7 +139,7 @@ First stable release. No breaking changes from 0.16.0.
 
 - `filterReturnValue` in advanced filters.
 
-## 0.9.x - 2025-11-06 to 2025-11-18
+## [0.9.x] - 2025-11-06 to 2025-11-18
 
 ### Added
 
@@ -145,7 +156,7 @@ First stable release. No breaking changes from 0.16.0.
 - Advanced filters not applying in some cases.
 - Spacing in the table header.
 
-## 0.8.x - 2025-07-23 to 2025-11-06
+## [0.8.x] - 2025-07-23 to 2025-11-06
 
 ### Added
 
@@ -156,7 +167,7 @@ First stable release. No breaking changes from 0.16.0.
 - New table header design.
 - Smaller library build (Rollup externals).
 
-## 0.7.x - 2025-07-04 to 2025-07-11
+## [0.7.x] - 2025-07-04 to 2025-07-11
 
 ### Added
 
@@ -169,13 +180,13 @@ First stable release. No breaking changes from 0.16.0.
 - Advanced filters are initialised by their filter key.
 - Unexpected item reloads in server mode.
 
-## 0.6.0 - 2025-07-01
+## [0.6.0] - 2025-07-01
 
 ### Added
 
 - `valueFormatter` and `key` in `advancedFilter`.
 
-## 0.5.x - 2025-05-23 to 2025-06-23
+## [0.5.x] - 2025-05-23 to 2025-06-23
 
 ### Added
 
@@ -185,7 +196,7 @@ First stable release. No breaking changes from 0.16.0.
 
 - New filter icon and header button styles.
 
-## 0.4.x - 2025-04-11 to 2025-05-15
+## [0.4.x] - 2025-04-11 to 2025-05-15
 
 ### Changed
 
@@ -205,7 +216,7 @@ First stable release. No breaking changes from 0.16.0.
 - Cell render warnings.
 - Missing utility in server mode.
 
-## 0.3.x - 2025-03-31 to 2025-04-10
+## [0.3.x] - 2025-03-31 to 2025-04-10
 
 ### Changed
 
@@ -222,7 +233,7 @@ First stable release. No breaking changes from 0.16.0.
 
 - Stale reloading in server mode.
 
-## 0.2.x - 2024-11-14 to 2025-03-27
+## [0.2.x] - 2024-11-14 to 2025-03-27
 
 ### Added
 
@@ -233,7 +244,7 @@ First stable release. No breaking changes from 0.16.0.
 - Item reloads only use the options state.
 - Downgraded `vue-i18n` because of Nuxt build errors.
 
-## 0.1.0 - 2024-11-07
+## [0.1.0] - 2024-11-07
 
 ### Added
 
@@ -244,7 +255,7 @@ First stable release. No breaking changes from 0.16.0.
 
 - Hard filters did not reload server-mode tables.
 
-## 0.0.x - 2024-07-09 to 2024-11-05
+## [0.0.x] - 2024-07-09 to 2024-11-05
 
 First releases:
 

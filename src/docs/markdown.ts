@@ -65,7 +65,7 @@ export interface ChangelogRelease {
   blocks: MarkdownBlock[];
 }
 
-/** Splits a Keep-a-Changelog document into its intro and one entry per `## ` release. */
+/** Splits a Keep-a-Changelog document into its intro and one entry per `## ` release. Brackets around the version are dropped. */
 export function parseChangelog(source: string) {
   const intro: MarkdownBlock[] = [];
   const releases: ChangelogRelease[] = [];
@@ -76,7 +76,9 @@ export function parseChangelog(source: string) {
     }
 
     if (block.type === "heading" && block.level === 2) {
-      const [version = block.text, date = ""] = block.text.split(/\s+-\s+/, 2);
+      // "[1.0.3] - 2026-12-18", "1.0.3 - 2026-12-18" or "[Unreleased]"
+      const [rawVersion = block.text, date = ""] = block.text.split(/\s+-\s+/, 2);
+      const version = rawVersion.replace(/^\[(.*)\]$/, "$1");
       releases.push({ title: block.text, version, date, blocks: [] });
     } else if (releases.length > 0) {
       releases.at(-1)!.blocks.push(block);

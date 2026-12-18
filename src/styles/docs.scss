@@ -1,0 +1,295 @@
+// Styles of the docs site (not part of the library).
+
+.docs-container {
+  max-width: 1040px;
+}
+
+.docs-mono {
+  font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+// ── Prose ──────────────────────────────────────────────────────────────
+.docs-prose {
+  line-height: 1.7;
+
+  p,
+  ul,
+  ol {
+    margin-bottom: 16px;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: 24px;
+  }
+
+  li + li {
+    margin-top: 4px;
+  }
+
+  a:not([class*="v-"]) {
+    color: rgb(var(--v-theme-primary));
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  :not(pre) > code,
+  td code {
+    font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85em;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(var(--v-theme-primary), 0.08);
+    color: rgb(var(--v-theme-primary));
+    white-space: nowrap;
+  }
+
+  .docs-alert & p:last-child,
+  > p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.docs-lead {
+  font-size: 1.125rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
+.docs-muted-link {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity)) !important;
+  text-decoration: none;
+
+  &:hover {
+    color: rgb(var(--v-theme-primary)) !important;
+  }
+}
+
+// ── Headings ───────────────────────────────────────────────────────────
+.docs-heading {
+  position: relative;
+  scroll-margin-top: 80px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+
+  &--h1 {
+    font-size: 2.5rem;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  &--h2 {
+    font-size: 1.75rem;
+    margin-top: 48px;
+    margin-bottom: 12px;
+  }
+
+  &--h3 {
+    font-size: 1.3rem;
+    margin-top: 32px;
+    margin-bottom: 8px;
+  }
+
+  &--h4 {
+    font-size: 1.1rem;
+    margin-top: 24px;
+    margin-bottom: 8px;
+  }
+
+  &__anchor {
+    position: absolute;
+    left: -0.9em;
+    padding-right: 0.25em;
+    color: rgb(var(--v-theme-primary)) !important;
+    text-decoration: none !important;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  &:hover &__anchor {
+    opacity: 1;
+  }
+}
+
+// ── App chrome ─────────────────────────────────────────────────────────
+.docs-app-bar {
+  backdrop-filter: blur(8px);
+}
+
+.docs-search-btn {
+  min-width: 240px;
+  justify-content: flex-start;
+  letter-spacing: normal;
+}
+
+.docs-nav {
+  .v-list-group__items .v-list-item {
+    padding-inline-start: 56px !important;
+  }
+
+  .docs-nav__item .v-list-item-title {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .docs-nav__item.v-list-item--active .v-list-item-title {
+    font-weight: 600;
+  }
+}
+
+.docs-toc {
+  &__list {
+    list-style: none;
+    border-inline-start: 2px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  }
+
+  &__item {
+    margin-inline-start: -2px;
+    border-inline-start: 2px solid transparent;
+    transition: border-color 0.15s;
+
+    a {
+      display: block;
+      padding: 4px 16px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      text-decoration: none;
+      color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+
+      &:hover {
+        color: rgb(var(--v-theme-on-surface));
+      }
+    }
+
+    &--sub a {
+      padding-inline-start: 28px;
+    }
+
+    &--active {
+      border-inline-start-color: rgb(var(--v-theme-primary));
+
+      a {
+        color: rgb(var(--v-theme-primary));
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+.docs-page .v-card--variant-outlined {
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.docs-pager {
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: rgb(var(--v-theme-primary));
+  }
+}
+
+// ── Examples ───────────────────────────────────────────────────────────
+.docs-example {
+  &__card {
+    overflow: hidden;
+    border-color: rgba(var(--v-border-color), var(--v-border-opacity)) !important;
+  }
+
+  &__toolbar {
+    background: rgb(var(--v-theme-surface-light)) !important;
+  }
+
+  &__file {
+    font-size: 0.75rem;
+  }
+
+  &__code .v-tabs {
+    background: rgb(var(--v-theme-surface-light));
+  }
+}
+
+.docs-api-table {
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity)) !important;
+
+  &__name {
+    font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 600;
+    color: rgb(var(--v-theme-primary));
+  }
+
+  td {
+    vertical-align: top;
+    padding-top: 12px !important;
+  }
+
+  // Long types (e.g. function signatures) wrap instead of pushing the description off-screen
+  td code {
+    white-space: normal !important;
+  }
+}
+
+// ── Code blocks ────────────────────────────────────────────────────────
+.docs-code {
+  --docs-code-bg: #f6f8fa;
+  --docs-code-fg: #24292f;
+
+  position: relative;
+  margin: 16px 0;
+  border-radius: 8px;
+  border: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+  background: var(--docs-code-bg);
+  color: var(--docs-code-fg);
+  overflow: hidden;
+
+  .v-theme--dark & {
+    --docs-code-bg: #1e1e1e;
+    --docs-code-fg: #d4d4d4;
+  }
+
+  &--flat {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+  }
+
+  &__title {
+    padding: 6px 16px;
+    border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+    font-family: "Roboto Mono", ui-monospace, monospace;
+    opacity: 0.8;
+  }
+
+  &__copy {
+    position: absolute !important;
+    top: 6px;
+    right: 6px;
+    z-index: 1;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  &__title + &__copy {
+    top: 2px;
+  }
+
+  pre {
+    margin: 0;
+    padding: 16px 20px;
+    overflow: auto;
+    font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    tab-size: 2;
+  }
+}
+
+.docs-overline {
+  letter-spacing: 0.1em !important;
+  font-weight: 600;
+}

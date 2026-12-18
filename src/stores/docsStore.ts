@@ -3,6 +3,8 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import { toDebugJson } from "@/docs/debugFormat";
 
+export type DocsThemeChoice = "light" | "dark" | "system";
+
 export type DocsLogSource = "state" | "event" | "api" | "log";
 
 export interface DocsLogEntry {
@@ -16,10 +18,12 @@ export interface DocsLogEntry {
 const MAX_ENTRIES = 200;
 
 /**
- * State of the documentation app (not part of the library): the global debug switch
+ * State of the documentation app (not part of the library): the theme choice, the global debug switch
  * and a log per example table.
  */
 export const useDocsStore = defineStore("docs", () => {
+  // Light, dark, or follow the OS. Read by src/plugins/vuetify.ts on start to avoid a flash of the wrong theme.
+  const theme = useLocalStorage<DocsThemeChoice>("docs-theme", "system");
   const debug = useLocalStorage("docs-debug", false);
   const logs = ref<Record<string, DocsLogEntry[]>>({});
   let counter = 0;
@@ -46,6 +50,7 @@ export const useDocsStore = defineStore("docs", () => {
   };
 
   return {
+    theme,
     debug,
     logs,
     log,

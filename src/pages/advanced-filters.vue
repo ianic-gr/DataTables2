@@ -31,7 +31,7 @@
     lead="The filter icon in the header opens a dialog with one field for every visible column whose `advancedFilter` is not `false`. Active filters show as chips (on wide tables) and as a count badge."
     title="Advanced filters"
   >
-    <h2 id="built-in">Built-in components</h2>
+    <DocsHeading id="built-in">Built-in components</DocsHeading>
     <DocsPropsTable :headers="['component', 'Renders', 'Client-side matching']" :rows="components" />
 
     <DocsExample
@@ -44,7 +44,7 @@
       Open the filter dialog, set some fields and submit. The debug log shows the saved <code>advancedFilters</code> query.
     </DocsExample>
 
-    <h2 id="config">Config fields</h2>
+    <DocsHeading id="config">Config fields</DocsHeading>
     <DocsPropsTable :headers="['Field', 'Description']" :rows="configFields" />
 
     <DocsExample
@@ -69,13 +69,13 @@
       and everything in <code>options</code> to your component.
     </DocsExample>
 
-    <h2 id="state-shape">Filter state shape</h2>
+    <DocsHeading id="state-shape">Filter state shape</DocsHeading>
     <DocsCode :code="filterStateSnippet" label="types" />
     <p class="mt-4">Set a filter in code with <router-link to="/methods">updateAdvancedFilter</router-link>.</p>
 
-    <v-alert class="mt-4" density="compact" type="warning" variant="tonal">
+    <DocsAlert type="warning">
       Client-side filtering follows dot paths (<code>a.b.c</code>) but not array indexes (<code>items[0].name</code>). Use
       <code>customFilterFn</code> for those. A filter value of <code>0</code> is treated as empty.
-    </v-alert>
+    </DocsAlert>
   </DocsPage>
 </template>
