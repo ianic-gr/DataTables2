@@ -47,7 +47,7 @@ in one `<DataTable>` component, and adds search, filters, column management, exp
 - **Advanced filters** – a dialog with per-column filter fields (text, select, number, date range, numeric comparison,
   or your own component).
 - **Hard filters** – preset filter chips that can be toggled.
-- **Column manager** – show, hide and drag-reorder columns.
+- **Column manager** – show, hide (one by one or all at once) and drag-reorder columns.
 - **Export and print** – Excel (`.xlsx`), CSV, PDF and print.
 - **Custom cell rendering** – VNodes or components, plus ready-made link, button and action-menu renderers.
 - **Expandable rows** – with a component you provide.

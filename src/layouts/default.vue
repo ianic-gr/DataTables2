@@ -39,7 +39,7 @@
 
   // ── Navigation ─────────────────────────────────────────────────────
   const groupOf = (path: string) => docsNav.find((group) => group.items.some((item) => item.to === path))?.title;
-  const openedGroups = ref<string[]>(docsNav.map((group) => group.title));
+  const openedGroups = ref<string[]>([groupOf(route.path) ?? docsNav[0]!.title]);
 
   watch(
     () => route.path,

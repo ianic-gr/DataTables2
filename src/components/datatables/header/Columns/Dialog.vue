@@ -20,6 +20,18 @@
   const selectedList = ref<string[]>([]);
   const sortedList = ref<string[]>([]);
 
+  const allSelected = computed({
+    get: () =>
+      sortedHeaders.value.length > 0 && sortedHeaders.value.every((header) => selectedList.value.includes(header.key)),
+    set: (value) => {
+      selectedList.value = value ? sortedHeaders.value.map((header) => header.key) : [];
+    },
+  });
+
+  const someSelected = computed(
+    () => !allSelected.value && sortedHeaders.value.some((header) => selectedList.value.includes(header.key)),
+  );
+
   const openDialog = () => {
     dialog.value = true;
   };
@@ -80,7 +92,17 @@
 
         <v-divider />
 
-        <v-card-text class="overflow-auto pt-8">
+        <v-checkbox
+          v-model="allSelected"
+          class="columns-select-all flex-grow-0 px-10 py-2"
+          hide-details
+          :indeterminate="someSelected"
+          :label="$t('$datatables.selectAll')"
+        />
+
+        <v-divider />
+
+        <v-card-text class="overflow-auto">
           <v-list ref="listRef">
             <v-list-item
               v-for="(header, i) in sortedHeaders"

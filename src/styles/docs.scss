@@ -231,10 +231,18 @@
   }
 }
 
-// ── Code blocks ────────────────────────────────────────────────────────
+// ── Code blocks (Prism tokens from src/docs/highlight.ts) ──────────────
 .docs-code {
   --docs-code-bg: #f6f8fa;
   --docs-code-fg: #24292f;
+  --docs-code-comment: #6e7781;
+  --docs-code-keyword: #cf222e;
+  --docs-code-string: #0a3069;
+  --docs-code-function: #8250df;
+  --docs-code-tag: #116329;
+  --docs-code-attr: #0550ae;
+  --docs-code-number: #0550ae;
+  --docs-code-punctuation: #57606a;
 
   position: relative;
   margin: 16px 0;
@@ -247,6 +255,14 @@
   .v-theme--dark & {
     --docs-code-bg: #1e1e1e;
     --docs-code-fg: #d4d4d4;
+    --docs-code-comment: #6a9955;
+    --docs-code-keyword: #569cd6;
+    --docs-code-string: #ce9178;
+    --docs-code-function: #dcdcaa;
+    --docs-code-tag: #4ec9b0;
+    --docs-code-attr: #9cdcfe;
+    --docs-code-number: #b5cea8;
+    --docs-code-punctuation: #808080;
   }
 
   &--flat {
@@ -286,6 +302,63 @@
     font-size: 0.8125rem;
     line-height: 1.65;
     tab-size: 2;
+  }
+
+  .token {
+    &.comment,
+    &.prolog,
+    &.doctype,
+    &.cdata {
+      color: var(--docs-code-comment);
+      font-style: italic;
+    }
+
+    &.keyword,
+    &.boolean,
+    &.important,
+    &.atrule {
+      color: var(--docs-code-keyword);
+    }
+
+    &.string,
+    &.char,
+    &.attr-value,
+    &.regex,
+    &.url {
+      color: var(--docs-code-string);
+    }
+
+    &.function,
+    &.class-name {
+      color: var(--docs-code-function);
+    }
+
+    &.tag,
+    &.selector,
+    &.builtin {
+      color: var(--docs-code-tag);
+    }
+
+    &.attr-name,
+    &.property,
+    &.constant,
+    &.variable {
+      color: var(--docs-code-attr);
+    }
+
+    &.number,
+    &.operator {
+      color: var(--docs-code-number);
+    }
+
+    &.punctuation {
+      color: var(--docs-code-punctuation);
+    }
+  }
+
+  // The attr-value of a tag nests a punctuation token for the quotes.
+  .attr-value > .punctuation {
+    color: var(--docs-code-string);
   }
 }
 

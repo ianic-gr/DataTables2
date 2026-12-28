@@ -13,24 +13,24 @@
 </script>
 
 <template>
-  <div class="d-flex flex-wrap ga-6 py-4 px-2 text-body-2">
+  <div class="d-flex flex-wrap ga-6 py-4 px-2 text-body-medium">
     <div>
-      <div class="text-caption text-medium-emphasis">Dealer</div>
+      <div class="text-body-small text-medium-emphasis">Dealer</div>
       {{ car.dealer.city }}, {{ car.dealer.country }}
     </div>
 
     <div>
-      <div class="text-caption text-medium-emphasis">Engine</div>
+      <div class="text-body-small text-medium-emphasis">Engine</div>
       {{ car.engine }} · {{ car.horsepower }} hp
     </div>
 
     <div>
-      <div class="text-caption text-medium-emphasis">Price</div>
+      <div class="text-body-small text-medium-emphasis">Price</div>
       € {{ car.price.toLocaleString() }}
     </div>
 
     <div>
-      <div class="text-caption text-medium-emphasis">Tags</div>
+      <div class="text-body-small text-medium-emphasis">Tags</div>
       {{ car.tags.join(", ") || "-" }}
     </div>
   </div>

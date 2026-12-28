@@ -292,6 +292,30 @@ describe("columns dialog", () => {
     await waitUntil(() => expect(columnTitles(w)).toEqual(["Make", "VIN"]));
   });
 
+  it("selects and deselects every column at once", async () => {
+    const w = await mountDataTable({ headers, data, options: noSelect });
+    const content = await openColumns();
+    const selectAll = content.querySelector<HTMLInputElement>(".columns-select-all input")!;
+    const checked = () => headers.map(({ key }) => checkbox(content, key!)!.checked);
+
+    expect(selectAll.indeterminate).toBe(true);
+
+    await click(selectAll);
+    expect(checked()).toEqual([true, true, true]);
+    expect(selectAll.checked).toBe(true);
+    expect(selectAll.indeterminate).toBe(false);
+
+    await click(selectAll);
+    expect(checked()).toEqual([false, false, false]);
+    expect(selectAll.checked).toBe(false);
+
+    await click(checkbox(content, "vin"));
+    expect(selectAll.indeterminate).toBe(true);
+    await submit(content);
+
+    await waitUntil(() => expect(columnTitles(w)).toEqual(["VIN"]));
+  });
+
   it("keeps the columns when cancelled", async () => {
     const w = await mountDataTable({ headers, data, options: noSelect });
     const content = await openColumns();

@@ -25,7 +25,7 @@
       key: "horsepower",
       cell: ({ value, item }) =>
         h("div", { style: "min-width: 140px" }, [
-          h("div", { class: "text-caption" }, `${value} hp · ${item.engine}`),
+          h("div", { class: "text-body-small" }, `${value} hp · ${item.engine}`),
           h(VProgressLinear, { modelValue: (value / 700) * 100, color: "primary", height: 6, rounded: true }),
         ]),
     },

@@ -19,7 +19,7 @@
 
 <template>
   <div class="mb-4">
-    <div class="text-caption text-medium-emphasis mb-1">{{ label }}</div>
+    <div class="text-body-small text-medium-emphasis mb-1">{{ label }}</div>
 
     <v-btn-toggle
       v-model="model"

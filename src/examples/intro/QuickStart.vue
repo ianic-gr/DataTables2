@@ -22,7 +22,7 @@
 <template>
   <DataTable id="docs-quick-start" v-model="selected" :data="data" :headers="headers" />
 
-  <div class="text-body-2 mt-3">
+  <div class="text-body-medium mt-3">
     Selected ids: <code>{{ selected.length > 0 ? selected.join(", ") : "none" }}</code>
   </div>
 </template>
