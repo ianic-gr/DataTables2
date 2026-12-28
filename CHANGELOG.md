@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, releases are grouped by minor version; the date
 range covers the first and last patch release of that line. Dependency-only updates are summarised.
 
+## [1.1.0] - 2026-12-28
+
+### Added
+
+- "Select all" checkbox in the Columns dialog, to select or deselect every column at once. It uses a new `$datatables.selectAll` string; add it if you maintain your own locale.
+
 ## [1.0.3] - 2026-12-18
 
 ### Changed

@@ -92,8 +92,8 @@
     <v-card-subtitle class="pt-2">Emitted events</v-card-subtitle>
 
     <v-card-text>
-      <pre v-if="events.length > 0" class="text-caption">{{ events.join("\n") }}</pre>
-      <span v-else class="text-caption text-medium-emphasis">Click a button above or the header's refresh button.</span>
+      <pre v-if="events.length > 0" class="text-body-small">{{ events.join("\n") }}</pre>
+      <span v-else class="text-body-small text-medium-emphasis">Click a button above or the header's refresh button.</span>
     </v-card-text>
   </v-card>
 </template>

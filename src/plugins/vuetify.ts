@@ -35,6 +35,8 @@ export default createVuetify({
           "background": "#121212",
           "surface": "#181818",
           "surface-light": "#222428",
+          // Thumb of the switches; Vuetify's dark default is lavender
+          "surface-bright": "#E0E0E0",
         },
       },
     },

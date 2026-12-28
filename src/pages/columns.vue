@@ -51,7 +51,8 @@
       title="Basic columns"
     >
       Hidden columns, nested keys and plain Vuetify header fields. Open the Columns dialog (column icon in the header) to
-      show, hide and reorder columns; the debug log shows <code>options.columns</code> change.
+      show, hide and reorder columns, or use <strong>Select all</strong> to turn every column on or off at once; the debug log
+      shows <code>options.columns</code> change.
     </DocsExample>
 
     <DocsExample

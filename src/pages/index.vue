@@ -20,7 +20,7 @@
     ["mdi-magnify", "Search", "Debounced global search box."],
     ["mdi-filter-variant", "Advanced filters", "Per-column fields: text, select, number, comparison, date range or your own component."],
     ["mdi-filter-check-outline", "Hard filters", "Preset filter chips that can be toggled."],
-    ["mdi-view-column-outline", "Column manager", "Show, hide and drag-reorder columns."],
+    ["mdi-view-column-outline", "Column manager", "Show, hide (one by one or all at once) and drag-reorder columns."],
     ["mdi-tray-arrow-down", "Export & print", "Excel, CSV, PDF and print."],
     ["mdi-palette-outline", "Custom cells", "VNodes, components and ready-made renderers."],
     ["mdi-content-save-outline", "Persisted state", "Search, filters, columns, sorting and paging per table."],
@@ -177,7 +177,7 @@
       file-name="QuickStart.vue"
       :files="[{ label: 'data/cars.ts', code: carsCode }]"
       table-id="docs-quick-start"
-      title="Quick start"
+      title="A basic table"
     >
       <p>
         <code>id</code> is <strong>required</strong> and must be <strong>unique and stable</strong>: it is the key for persisted state

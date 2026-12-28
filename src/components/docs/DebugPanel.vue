@@ -61,12 +61,12 @@
 <template>
   <div class="docs-debug">
     <div class="d-flex align-center flex-wrap ga-1 px-2 pt-1">
-      <v-tabs v-model="tab" color="deep-purple" density="compact">
+      <v-tabs v-model="tab" color="primary" density="compact">
         <v-tab class="text-none" value="log">
           Log
           <v-badge
             v-if="docsStore.logs[tableId]?.length"
-            color="deep-purple"
+            color="primary"
             :content="docsStore.logs[tableId]!.length"
             inline
           />
@@ -127,7 +127,7 @@
           </v-chip>
         </v-chip-group>
 
-        <div v-if="entries.length === 0" class="text-body-2 text-medium-emphasis py-4 text-center">
+        <div v-if="entries.length === 0" class="text-body-medium text-medium-emphasis py-4 text-center">
           Nothing logged yet. Search, filter, sort or page the table to see state changes here.
         </div>
 
@@ -161,7 +161,7 @@
       </template>
 
       <template v-else-if="tab === 'store'">
-        <p class="text-caption text-medium-emphasis mb-2">
+        <p class="text-body-small text-medium-emphasis mb-2">
           Live state of this table in the <code>datatables</code> Pinia store. The library writes it to localStorage on every change.
         </p>
 
@@ -169,7 +169,7 @@
       </template>
 
       <template v-else-if="tab === 'storage'">
-        <p class="text-caption text-medium-emphasis mb-2">
+        <p class="text-body-small text-medium-emphasis mb-2">
           Entry for this table in <code>localStorage["datatables-state"]</code>. Schema version
           (<code>datatables-state-v</code>): <code>{{ storageVersion ?? "not set" }}</code>. Refreshed every second.
         </p>
@@ -178,7 +178,7 @@
       </template>
 
       <template v-else>
-        <p class="text-caption text-medium-emphasis mb-2">
+        <p class="text-body-small text-medium-emphasis mb-2">
           Hooks are registered in one global store, so with several tables on a page the most recently mounted table owns them.
         </p>
 
@@ -186,7 +186,7 @@
           <v-chip v-for="name in hookNames" :key="name" label size="small">{{ name }}</v-chip>
         </div>
 
-        <div v-else class="text-body-2 text-medium-emphasis">No hooks registered (they come from tables with hard filters).</div>
+        <div v-else class="text-body-medium text-medium-emphasis">No hooks registered (they come from tables with hard filters).</div>
       </template>
     </div>
   </div>

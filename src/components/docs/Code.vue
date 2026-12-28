@@ -1,19 +1,25 @@
 <script setup lang="ts">
   import { useClipboard } from "@vueuse/core";
+  import { type CodeLang, detectLang, highlight } from "@/docs/highlight";
 
   interface Props {
     code: string;
     /** File name shown in the header, e.g. `main.ts` or `terminal`. */
     label?: string;
+    /** Detected from the label and the code when not set. */
+    lang?: CodeLang;
     maxHeight?: string;
     /** Render without the rounded border (inside an example card). */
     flat?: boolean;
   }
   const props = withDefaults(defineProps<Props>(), {
     label: "",
+    lang: undefined,
     maxHeight: "600px",
     flat: false,
   });
+
+  const HighlightedCode = () => highlight(props.code.trim(), props.lang ?? detectLang(props.code, props.label));
 
   const { copy, copied } = useClipboard({ legacy: true });
 </script>
@@ -39,6 +45,6 @@
       </template>
     </v-tooltip>
 
-    <pre :style="{ maxHeight }"><code>{{ code.trim() }}</code></pre>
+    <pre :style="{ maxHeight }"><code><HighlightedCode /></code></pre>
   </div>
 </template>
