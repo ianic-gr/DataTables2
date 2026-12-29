@@ -97,6 +97,11 @@ export default defineConfig({
         || id === "jspdf"
         || id === "jspdf-autotable"
         || id === "lodash"
+        || id === "export-to-csv"
+        || id === "file-saver"
+        || id === "print-js"
+        || id === "sortablejs"
+        || id === "@vueuse/integrations/useSortable"
         || id.startsWith("@vueuse/core/"),
       output: {
         globals: { vue: "Vue", vuetify: "Vuetify", pinia: "Pinia" },

@@ -39,6 +39,8 @@ export function useExportCsv() {
     });
 
     const csvConfig = mkConfig({
+      // Text starting with =, +, -, @, | or % gets a leading ' so spreadsheet apps do not run it as a formula
+      escapeFormulas: true,
       filename: `${table_props.id}_${getCurrentFormattedDate()}`,
       columnHeaders: tableHeaders.value.map((header) => ({
         key: header.key,

@@ -197,6 +197,23 @@ describe("usePrint", () => {
     expect(printable[1].owner_name).toBe("");
     expect(downloadModal.value).toBe(false);
   });
+
+  it("escapes HTML in values, value() results and titles", async () => {
+    const { result } = setup(() => usePrint(), {
+      rows: [{ make: "<img src=x onerror=\"alert('1')\">", model: "<b>A4</b> & co" }],
+      tableHeaders: [
+        { key: "make", title: "<i>Make</i>" },
+        { key: "full", title: "Full", value: (item) => item.model },
+      ],
+    });
+    await result.printTable();
+
+    const [{ printable, properties }] = mocks.print.mock.calls[0]!;
+    expect(printable).toEqual([
+      { make: "&lt;img src=x onerror=&quot;alert(&#39;1&#39;)&quot;&gt;", full: "&lt;b&gt;A4&lt;/b&gt; &amp; co" },
+    ]);
+    expect(properties[0].displayName).toBe("&lt;i&gt;Make&lt;/i&gt;");
+  });
 });
 
 describe("useDownload", () => {

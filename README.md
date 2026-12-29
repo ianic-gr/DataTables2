@@ -73,7 +73,7 @@ Optional peers:
 - `@mdi/font`: the default icons are `mdi-*` names (see [Global plugin options](#global-plugin-options) to change them).
 - `vue-router` (^4 or ^5): only needed if you use the `DTLink` / `DTButton` renderers with a `to` prop.
 
-`moment`, `@vueuse/core`, `defu`, `lodash`, `xlsx`, `jspdf` and `jspdf-autotable` are regular dependencies. npm installs them with the plugin, and your app shares them if it already uses a compatible version.
+`moment`, `@vueuse/core`, `@vueuse/integrations`, `sortablejs`, `defu`, `lodash`, `xlsx`, `jspdf`, `jspdf-autotable`, `export-to-csv`, `file-saver` and `print-js` are regular dependencies. npm installs them with the plugin, and your app shares them if it already uses a compatible version.
 
 ---
 
@@ -381,6 +381,7 @@ const hardFilters = [
 ```
 
 - **Client and virtual modes:** the `args` of all active chips are merged with the advanced filters and applied to rows. Each `args` key must match a column's `key` (or its `advancedFilter.key`).
+- **Not access control:** users can change or remove any filter in the browser. Enforce permissions and row limits on your backend.
 - **Server mode:** `api.get` receives `hardFilters` as `{ [id]: <whole filter object> }`. Read `query` (or anything else you put there) on your side.
 
 > Give every hard filter a `value`. Index-based ids break persisted selections when you reorder the array.
@@ -482,6 +483,8 @@ const { DTLink, DTButton, DTActionButtons } = useCellRendererFrameworks();
 | `DTLink`          | `options: { text, to?, href?, class?, ... }` | `RouterLink` when `to` is set, otherwise `<a>` |
 | `DTButton`        | `options: VBtn props`         | `v-btn` |
 | `DTActionButtons` | `buttons: VListItem props[]`  | A "⋮" button that opens a menu of actions |
+
+An `href` must be relative or use `http(s):`, `mailto:` or `tel:`. Any other URL, such as `javascript:`, is dropped.
 
 ```ts
 {
@@ -592,9 +595,9 @@ Under **More** (and the Download button on wide tables):
 
 | Action | Output | Notes |
 | ------ | ------ | ----- |
-| Print  | Browser print dialog (print-js) | Uses `value()` where set |
+| Print  | Browser print dialog (print-js) | Uses `value()` where set. HTML is printed as text. |
 | Excel  | `<id>_<YYYY-MM-DD>.xlsx` | Uses `excelCellFormat` and the raw value where set, otherwise `value()`. Column widths are sized automatically. |
-| CSV    | `<id>_<YYYY-MM-DD>.csv`  | Uses `value()`. Arrays are joined with `, ` and objects are JSON-encoded. |
+| CSV    | `<id>_<YYYY-MM-DD>.csv`  | Uses `value()`. Arrays are joined with `, ` and objects are JSON-encoded. Text starting with `=`, `+`, `-`, `@`, `\|` or `%` gets a leading `'` so it can't run as a formula. |
 | PDF    | `<id>_<YYYY-MM-DD>.pdf`  | **One page per row**, laid out as label/value pairs |
 
 - Exports use **all filtered rows**, not just the current page.

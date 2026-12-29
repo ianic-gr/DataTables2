@@ -30,6 +30,11 @@
     <p>Get them with <code>useCellRendererFrameworks()</code>:</p>
     <DocsPropsTable :headers="['Renderer', 'Props', 'Renders']" :rows="renderers" />
 
+    <p>
+      An <code>href</code> must be relative or use <code>http(s):</code>, <code>mailto:</code> or <code>tel:</code>. Any other URL,
+      such as <code>javascript:</code>, is dropped.
+    </p>
+
     <DocsExample
       :code="rendererFrameworksCode"
       :component="RendererFrameworks"

@@ -3,9 +3,9 @@
   import exportPrintCode from "@/examples/export/ExportPrint.vue?raw";
 
   const formats = [
-    ["Print", "Browser print dialog (print-js)", "Uses `value()` where set."],
+    ["Print", "Browser print dialog (print-js)", "Uses `value()` where set. HTML is printed as text."],
     ["Excel", "`<id>_<YYYY-MM-DD>.xlsx`", "Uses the raw value with `excelCellFormat` where set, otherwise `value()`. Column widths are sized automatically."],
-    ["CSV", "`<id>_<YYYY-MM-DD>.csv`", "Uses `value()`. Arrays are joined with `, `; objects are JSON-encoded."],
+    ["CSV", "`<id>_<YYYY-MM-DD>.csv`", "Uses `value()`. Arrays are joined with `, `; objects are JSON-encoded. Text starting with `=`, `+`, `-`, `@`, `|` or `%` gets a leading `'` so it can't run as a formula."],
     ["PDF", "`<id>_<YYYY-MM-DD>.pdf`", "One page per row, as label/value pairs."],
   ];
 </script>

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, releases are grouped by minor version; the date
 range covers the first and last patch release of that line. Dependency-only updates are summarised.
 
+## [1.1.1] - 2026-12-29
+
+### Security
+
+- Print now escapes cell values and column titles. HTML in the row data used to be inserted into the page as is, so it could run scripts. If a column's `value()` returns HTML, it is now printed as text.
+- CSV export now puts a `'` in front of text that starts with `=`, `+`, `-`, `@`, `|` or `%`, so spreadsheet apps don't run it as a formula. This also applies to text such as `+30 210…` phone numbers; real numbers are unchanged.
+- `DTLink`, `DTButton` and `DTActionButtons` now drop an `href` that isn't relative, `http(s):`, `mailto:` or `tel:`, such as `javascript:`.
+
+### Changed
+
+- `print-js`, `export-to-csv`, `file-saver`, `sortablejs` and `@vueuse/integrations` are no longer bundled into `dist`. They are installed with the plugin, so `npm audit` in your app now covers them.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added

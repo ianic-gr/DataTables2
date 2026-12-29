@@ -267,6 +267,24 @@ describe("cell renderers", () => {
     expect(link.text()).toBe("Audi");
   });
 
+  it("DTButton and DTActionButtons drop a javascript: href", async () => {
+    const href = "javascript:alert(1)";
+    const w = await mountDataTable({
+      headers: [
+        { key: "make", title: "Make", cell: () => h(DTButton, { options: { text: "Open", href } }) },
+        { key: "actions", title: "Actions", cell: () => h(DTActionButtons, { buttons: [{ title: "Unsafe", href }, { title: "Safe", href: "/cars" }] }) },
+      ],
+      data,
+      options: noSelect,
+    });
+
+    await click(w.findAll("tbody .v-btn")[1]!.element);
+    await waitUntil(() => !!byText("Unsafe", ".action-buttons .v-list-item"));
+
+    expect($$("[href^='javascript']")).toEqual([]);
+    expect(byText("Safe", ".action-buttons .v-list-item")!.getAttribute("href")).toBe("/cars");
+  });
+
   it("DTButton renders a v-btn with the given props", async () => {
     const onClick = vi.fn();
     const w = await mountDataTable({

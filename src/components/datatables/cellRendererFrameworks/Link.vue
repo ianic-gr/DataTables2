@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import type { RouterLinkProps } from "vue-router";
+  import { safeLinkProps } from "@/utils/safeLinkProps";
 
   export interface Props {
     options?: Record<string, unknown> & Partial<RouterLinkProps>;
@@ -15,6 +16,6 @@
       {{ options.text }}
     </RouterLink>
 
-    <a v-else v-bind="options">{{ options.text }}</a>
+    <a v-else v-bind="safeLinkProps(options)">{{ options.text }}</a>
   </div>
 </template>

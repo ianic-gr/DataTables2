@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import type { MenuItem, PluginOptions } from "@/types";
   import { computed } from "vue";
+  import { safeLinkProps } from "@/utils/safeLinkProps";
 
   export interface Props {
     buttons?: MenuItem[];
@@ -31,7 +32,7 @@
       >
         <v-list-item
           v-for="(item, i) in items"
-          v-bind="item"
+          v-bind="safeLinkProps(item)"
           :key="i"
           link
           rounded="lg"
